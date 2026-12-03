@@ -22,8 +22,8 @@ DIRS: dict[str, tuple[int, int]] = {
     "R": (0, 1),
 }
 
-_ANSWER_TAG_RE = re.compile(r"(?i)\bANSWER\s*:")
-_ANSWER_LINE_RE = re.compile(r"(?im)^\s*ANSWER\s*:\s*(.*)$")
+_ANSWER_TAG_RE = re.compile(r"\bANSWER\s*:|\b(?i:answer)\s*:\s*\[")
+_ANSWER_LINE_RE = re.compile(r"(?m)^\s*ANSWER\s*:\s*(.*)$")
 _V1_ARRAY_RE = re.compile(r"ANSWER\s*:\s*(\[[^\]]*\])", re.IGNORECASE)
 
 
@@ -194,7 +194,7 @@ def verify(task: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
             VERIFIER_VERSION,
         )
 
-    allowed = set(spec.get("actions", DIRS.keys()))
+    allowed = set(spec.get("actions", DIRS.keys())) & set(DIRS.keys())
     if not isinstance(actions, list) or not all(
         isinstance(act, str) and act in allowed for act in actions
     ):
@@ -206,7 +206,7 @@ def verify(task: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
             VERIFIER_VERSION,
         )
 
-    if not actions and (spec["start"] != spec["goal"] or spec.get("checkpoints")):
+    if not actions:
         return _make_result(
             task_id, run_id, "FAIL", "empty_action_list: 0 steps provided", VERIFIER_VERSION
         )
