@@ -59,7 +59,7 @@
 - [x] T024 [P] [US2] Implement exact metrics calculator (`total_runs`, `pass_count`, `pass_rate`, `kept_after_dedupe`, `tasks_all_pass`, `tasks_all_fail`, `tasks_mixed_signal`, `fail_reasons_breakdown`) in `src/verifier_pipeline/metrics.py`
 - [x] T025 [US2] Implement single-command CLI runner `reproduce.py` in repo root
 - [x] T026 [US2] Write end-to-end pipeline test against `fixtures/sample_tasks.json` + `fixtures/mock_runs.jsonl` in `tests/test_pipeline.py` and verify `pytest` passes
-- [ ] T027 [P] [US2] Prepare 1-page `README.md` skeleton with sections for Task/Env, Verifier Logic, Red-Team Findings (`v1 -> v2`), Metrics Table, Limitations, Reproducibility Command, and AI Assistant Disclosure
+- [x] T027 [P] [US2] Prepare 1-page `README.md` skeleton with sections for Task/Env, Verifier Logic, Red-Team Findings (`v1 -> v2`), Metrics Table, Limitations, Reproducibility Command, and AI Assistant Disclosure
 
 **Checkpoint `[US2]`**: `reproduce.py` and `pytest` pass cleanly on `fixtures/` and are ready to ingest real `data/raw_runs.jsonl`.
 
