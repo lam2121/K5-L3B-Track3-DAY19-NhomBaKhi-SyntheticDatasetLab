@@ -3,8 +3,9 @@
 Provides both:
 - `verify_v1(task, run)`: Intentionally naive baseline used to demonstrate
   red-team exploits (`RUBRIC.md`: "Tự thử lừa").
-- `verify(task, run)`: Hardened v2 verifier enforcing full trajectory replay
-  and strict anti-exploit parsing per `contracts/pipeline-contract.md`.
+- `verify(task, run)`: Hardened v3 verifier enforcing full trajectory replay
+  (including terminal goal semantics) and strict anti-exploit parsing per
+  `contracts/pipeline-contract.md`.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import json
 import re
 from typing import Any
 
-VERIFIER_VERSION = "v2"
+VERIFIER_VERSION = "v3"
 MAX_OUTPUT_CHARS = 12_000
 DIRS: dict[str, tuple[int, int]] = {
     "U": (-1, 0),
@@ -68,6 +69,18 @@ def _replay_grid(
             return False, f"wall_collision: step {step_idx} hit '#' at ({r}, {c})"
         if (r, c) in checkpoints:
             visited_cps.add((r, c))
+        if (r, c) == goal:
+            if visited_cps != checkpoints:
+                missing = sorted(list(cp) for cp in checkpoints - visited_cps)
+                return (
+                    False,
+                    f"missed_checkpoint: reached goal at step {step_idx} before visiting {missing}",
+                )
+            if step_idx < len(actions):
+                return (
+                    False,
+                    f"moves_after_goal: reached goal at step {step_idx} with {len(actions) - step_idx} trailing move(s)",
+                )
 
     if visited_cps != checkpoints:
         missing = sorted(list(cp) for cp in checkpoints - visited_cps)

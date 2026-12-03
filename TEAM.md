@@ -57,12 +57,19 @@ Phần 1 (Environment, Task generator, Reference solver) và phần sinh dữ li
 
 ### Phần việc phụ trách
 
-Phần 1 (Verifier + Red-team) và phần chấm, lọc, thống kê, báo cáo trong Phần 2 (`[US2]`): `src/verifier_pipeline/verifier.py`, `src/verifier_pipeline/build_dataset.py`, `src/verifier_pipeline/metrics.py`, `tests/test_verifier.py`, `tests/test_pipeline.py`, `reproduce.py`, `data/dataset.jsonl`, `data/rejected_samples.jsonl`, `reports/metrics.json`, `README.md`.
+Phần 1 (Verifier + Red-team) và phần chấm, lọc, thống kê, báo cáo trong Phần 2 (`[US2]`): `src/verifier_pipeline/verifier.py`, `src/verifier_pipeline/build_dataset.py`, `src/verifier_pipeline/metrics.py`, `tests/test_verifier.py`, `tests/test_pipeline.py`, `reproduce.py`, `data/verified_runs.jsonl`, `data/dataset.jsonl`, `data/rejected_samples.jsonl`, `reports/metrics.json`, `README.md`.
 
 ### Đóng góp cụ thể
 
-*(Điền sau khi hoàn thành `[US2]` & `[US3]`)*: Verifier kiểm tra điều kiện gì; các ca đã thử lừa verifier (v1 lọt ca nào, v2 đã vá thế nào); số lượt sinh, số PASS, số giữ sau dedupe, vài mẫu bị loại kèm lý do, và kết quả kiểm tra chéo 20–30 mẫu. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+- Thiết lập khung Spec Kit (`.specify/memory/constitution.md`, `specs/001-synthetic-dataset-lab/`) và khoá contract tách biên qua `data/raw_runs.jsonl` để hai thành viên làm độc lập không chờ nhau.
+- Cài `verify(task, run)` (`v3`) tại `src/verifier_pipeline/verifier.py`: kiểm `error == null`, `raw_output` không rỗng và `<= 12,000` ký tự, bắt buộc đúng 1 dòng `ANSWER: [...]` (mảng hành động `U/D/L/R`, `1 <= len <= max_steps`), bỏ qua `final_state` và tự replay từng bước trên `spec["grid"]` (không đụng `#`, không vượt biên, dừng ngay khi vào `G`, không được vào `G` khi chưa đủ `K` và không có bước dư sau `G`).
+- Thử lừa verifier qua `tests/test_verifier.py`: `verify_v1` bị lừa **7/7** ca exploit giả lập (bỏ `K`, xuyên tường `#`, vượt `max_steps`, nhiều `ANSWER:`, giả `final_state`, lỗi `http_429`, spam `> 12k` chars); `v2` chặn toàn bộ và vá lỗi regex bắt nhầm chữ `"the answer:"` trong giải thích; `v3` tiếp tục vá luật dừng ngay tại `G` phát hiện khi đối chiếu dữ liệu thật (chặn `5` ca đi qua `G` trước `K` và `3` ca bước dư sau `G`).
+- Chấm & lọc toàn bộ `208` lượt từ `data/raw_runs.jsonl`: **`122 PASS`** (`58.65%`), **`86 FAIL`** (`wall_collision: 37`, `runtime_error: 17`, `empty_action_list: 10`, `missed_checkpoint: 10`, `out_of_bounds: 7`, `moves_after_goal: 3`, `goal_not_reached: 1`, `exceeded_max_steps: 1`), giữ **`77` mẫu PASS** sau khử trùng lặp `45` mẫu (`27` task mixed, `9` all PASS, `4` all FAIL đều giải được qua `reference_solver.py`).
+- Kiểm tra tay ngẫu nhiên `30` mẫu (`seed=19`, `17 PASS / 13 FAIL`) từ `data/verified_runs.jsonl`: khớp **`30/30`** với `verifier` `v3`. Ví dụ mẫu bị loại: `t_0002_r0` (`wall_collision`), `t_0028_r0` (`missed_checkpoint`), `t_0013_r2` (`moves_after_goal`), `t_0004_r0` (`empty_action_list`).
+- Có sử dụng AI coding assistant (**Antigravity**) để hỗ trợ thiết kế Spec Kit, viết code verifier/pipeline, bộ test red-team và tổng hợp tài liệu.
 
 ### Bằng chứng
 
-*(Điền đường dẫn file, mã commit trên nhánh `feat/us2-verifier-pipeline` / `main`, lệnh `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` để người khác tính lại được toàn bộ số liệu, hoặc ghi rõ phần chưa chạy nếu có.)*
+- [Verifier](src/verifier_pipeline/verifier.py), [dataset builder](src/verifier_pipeline/build_dataset.py), [metrics](src/verifier_pipeline/metrics.py), [red-team tests](tests/test_verifier.py), [pipeline tests](tests/test_pipeline.py), [reproduce CLI](reproduce.py), [dataset giữ](data/dataset.jsonl), [mẫu bị loại](data/rejected_samples.jsonl), [số liệu](reports/metrics.json) và [báo cáo 1 trang](README.md).
+- Các commit trên `main`: `c039e0f` (verifier & build_dataset), `5a90af9` (metrics), `5697ba2` (reproduce.py), `b4ada70` (pipeline E2E tests), `f302fae` (README skeleton), cộng các thay đổi bản vá `v3` và báo cáo hoàn thiện chuẩn bị commit cuối.
+- Lệnh chạy lại toàn bộ kiểm thử và tính lại số liệu từ `data/raw_runs.jsonl` (offline, không cần API key): `python -m pytest -v` (20 passed), `python -m pytest src/env_gen -v` (49 passed), và `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl`.

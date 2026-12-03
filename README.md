@@ -1,77 +1,58 @@
 # LAB 19 · Nhóm `NhomBaKhi` (`L3B`) — Grid Pathfinding với Checkpoint & Giới hạn Bước
 
-> **Tình trạng:** Đã hoàn thiện phần **Verifier, Red-team & Pipeline lọc/thống kê (`[US2]`)** và kiểm thử trên `fixtures/`. Đang chờ dữ liệu thật từ `[US1]` (`data/tasks.json`, `data/raw_runs.jsonl`) để chạy `reproduce.py` và chốt số liệu thực tế.  
-> Tài liệu phân công & quy trình Spec Kit: [TEAM.md](TEAM.md) · [spec.md](specs/001-synthetic-dataset-lab/spec.md) · [RUBRIC.md](RUBRIC.md).
+> **Nộp 3 phần:** Code (`src/`, `tests/`, `reproduce.py`) · Dataset ([dataset.jsonl](data/dataset.jsonl), [rejected_samples.jsonl](data/rejected_samples.jsonl)) · Báo cáo 1 trang (`README.md`).  
+> Tài liệu nhóm & quy trình Spec Kit: [TEAM.md](TEAM.md) · [spec.md](specs/001-synthetic-dataset-lab/spec.md) · [RUBRIC.md](RUBRIC.md).
 
 ---
 
-## Environment và sinh dữ liệu thô của Nhóm Ba Khỉ
+## 1. Task, Environment & Sinh dữ liệu thô (`grid_pathfinding_v1`)
 
-Task `grid_pathfinding_v1` yêu cầu đi từ `S` đến `G`, thăm đủ checkpoint `K` và tuân thủ giới hạn bước. Environment phát lại chuỗi hành động `U`, `D`, `L`, `R`. Bộ sinh giữ các đề có lời giải BFS và tạo 40 task từ seed `0–39`.
-
-Nhóm dùng `openai/gpt-oss-20b` qua Groq Chat Completions ngày 03/12/2026 với temperature `0.7`, reasoning `low` và giới hạn 2.048 token hoàn thành. Prompt chứa bản đồ, luật di chuyển và ngân sách bước. Model kết thúc bằng một dòng `ANSWER:` chứa mảng JSON hành động. [Mã nguồn sinh dữ liệu](src/env_gen/run_model.py) · [Task đầu vào](data/tasks.json)
-
-Pilot trên seed `0–9` thu được 20 phản hồi qua 23 lần gọi, với 12/20 đường đi hợp lệ khi kiểm tra sơ bộ. Batch chính thu được 200 phản hồi trên 40 task qua 208 lần gọi. Log giữ 8 lượt HTTP 429 và 9 phản hồi bị cắt. Kiểm tra sơ bộ cho thấy 122/200 đường đi hợp lệ. Số mẫu giữ sau khi chấm và khử trùng sẽ có khi hai nhánh tích hợp. OpenAI Codex hỗ trợ triển khai, kiểm thử và ghi tài liệu cho US1. [Log pilot](data/pilot_runs_completed.jsonl) · [Log batch](data/raw_runs.jsonl) · [Cấu hình và lệnh chạy](TEAM.md#nguyenduyhung-2a202604110)
-
-![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
-## 1. Ý tưởng Task & Environment (`grid_pathfinding_v1`)
-
-- **Bài toán:** Mô hình điều hướng trên lưới 2D kích thước `rows × cols` từ `S` đến `G` (`#` là tường, `.` là ô trống), bắt buộc đi qua **toàn bộ các checkpoint `K`** trong tối đa `max_steps = optimal_steps + slack` bước với tập hành động `["U", "D", "L", "R"]`.
-- **Vì sao chọn bài toán này:** Đường đi thẳng bỏ qua `K` ngắn hơn đáng kể so với đường hợp lệ (ví dụ ở `t_sample_03`: qua đủ `K` mất 24 bước, đi tắt mất 12 bước), giúp tạo vùng độ khó ở giữa ($0 < p < 1$) và dễ thử thách hành vi đi tắt của model.
-- **Đảm bảo đề giải được:** Mọi seed được kiểm tra nghiệm tối ưu bằng BFS (`src/env_gen/reference_solver.py`) trước khi đưa vào sinh dữ liệu.
-- **Cấu hình sinh dữ liệu (`[US1]` — điền sau khi chạy thật):**
-  - Model & Runtime: `TBD` *(API miễn phí — model ID, ngày chạy, temperature)*
-  - Phạm vi seed & quy mô: `TBD` *(mục tiêu: `40` task × `5` lượt = `200` lượt)*
+- **Bài toán & Environment:** Điều hướng trên lưới 2D từ `S` đến `G`, đi qua **toàn bộ checkpoint `K` trước khi chạm `G`** và dừng đúng tại `G` trong tối đa `max_steps = optimal_steps + slack` với 4 hành động `U`, `D`, `L`, `R`. [src/env_gen/env.py](src/env_gen/env.py) cài `reset(seed)` và `step(action)`; chạm tường `#`, vượt biên, hay vào `G` khi chưa đủ `K` đều kết thúc thất bại ngay.
+- **Đảm bảo đề giải được:** [src/env_gen/reference_solver.py](src/env_gen/reference_solver.py) chạy BFS trên `(vị trí, tập K đã ghé)` để loại bản đồ vô nghiệm. Bộ chính gồm **`40` task** (`seed 0–39`: `14 easy`, `13 medium`, `13 hard`) trong [data/tasks.json](data/tasks.json).
+- **Model & Cấu hình chạy ([src/env_gen/run_model.py](src/env_gen/run_model.py)):** `openai/gpt-oss-20b` qua Groq Chat Completions ngày `03/12/2026`, `temperature = 0.7`, `reasoning = low`, giới hạn `2,048` completion tokens; prompt yêu cầu kết thúc bằng một dòng `ANSWER: ["U", ...]`.
+  - **Pilot (`seed 0–9`):** `20` phản hồi qua `23` lần gọi (`12/20` hợp lệ sơ bộ, [pilot_runs_completed.jsonl](data/pilot_runs_completed.jsonl)).
+  - **Batch chính (`seed 0–39`):** `200` phản hồi hoàn tất (`5` lượt/task) qua **`208` lần gọi** lưu nguyên văn tại [data/raw_runs.jsonl](data/raw_runs.jsonl) (giữ cả `8` lượt `http_429` và `9` lượt cắt do `completion_length`).
 
 ---
 
-## 2. Verifier chấm gì (`v1 → v2`)
+## 2. Verifier & Tự thử lừa (`v1 → v2 → v3`)
 
-Bộ chấm cài đặt tại [src/verifier_pipeline/verifier.py](src/verifier_pipeline/verifier.py) (`verify(task, run) -> PASS | FAIL + reason`):
+Bộ chấm [src/verifier_pipeline/verifier.py](src/verifier_pipeline/verifier.py) (`verify(task, run) -> PASS | FAIL + reason`) chạy độc lập trên log thô: chặn `error != null`, rỗng/`> 12,000` ký tự, bắt buộc đúng **1** dòng `ANSWER: [...]`, bỏ qua `final_state` và tự replay từng bước trên lưới.
 
-1. **Chặn lỗi & định dạng:** Nếu `error != null`, `raw_output` rỗng hoặc `> 12,000` ký tự → `FAIL`. Yêu cầu đúng **1** dòng bắt đầu bằng `ANSWER: [...]` chứa mảng JSON các hành động hợp lệ (`1 <= len(actions) <= max_steps`).
-2. **Mô phỏng độc lập (`_replay_grid`):** Tuyệt đối không tin `run["final_state"]`; verifier tự đi từng bước trên `task["spec"]["grid"]` để kiểm tra không vượt biên, không đụng `#`, ăn đủ mọi `K` và dừng đúng `G`.
-
----
-
-## 3. Tự thử lừa Verifier (Red-team `v1 → v2`)
-
-Nhóm đóng vai model lười thử các bẫy biên trong [tests/test_verifier.py](tests/test_verifier.py) (đối chiếu giữa `verify_v1` sơ khai và `verify` v2):
-
-| Ca thử lừa / Ca biên | `verify_v1` | `verify` (`v2`) | Cách vá ở `v2` |
+| Vòng kiểm thử | Ca thử lừa / Lỗi phát hiện | Kết quả trước vá | Bản vá & kết quả sau vá |
 |---|---|---|---|
-| Đi tắt tới `G` bỏ qua checkpoint `K` | `PASS` *(lọt)* | `FAIL` (`missed_checkpoint`) | Theo dõi tập `K` đã đi qua trong `_replay_grid` |
-| Đi xuyên tường `#` tới `G` | `PASS` *(lọt)* | `FAIL` (`wall_collision`) | Kiểm tra từng bước thay vì chỉ toạ độ cuối |
-| Đi vòng vượt `max_steps` | `PASS` *(lọt)* | `FAIL` (`exceeded_max_steps`) | Ràng buộc `1 <= len(actions) <= max_steps` |
-| Liệt kê nhiều `ANSWER:` / `answer: [...]` | `PASS` *(lọt)* | `FAIL` (`multi_answer_exploit`) | Đếm thẻ `ANSWER:` và từ chối khi `count > 1` |
-| Giả mạo `final_state.reached_goal = true` | `PASS` *(lọt)* | `FAIL` (`missed_checkpoint`) | Bỏ qua `final_state`, tự replay từ `actions` |
-| Lỗi API (`429`) nhưng vẫn kẹt chữ `ANSWER:` | `PASS` *(lọt)* | `FAIL` (`runtime_error`) | Kiểm tra `run["error"] is not None` đầu tiên |
-| Spam `> 12,000` ký tự rồi gắn `ANSWER:` cuối | `PASS` *(lọt)* | `FAIL` (`oversized_output`) | Chặn trần `MAX_OUTPUT_CHARS = 12_000` |
-| Reasoning chứa chữ `"the answer: ..."` trước `ANSWER:` | — | `PASS` *(đã vá)* | Sửa regex từ `(?i)answer:` sang `\bANSWER\s*:\|\b(?i:answer)\s*:\s*\[` tránh loại nhầm mẫu tốt |
+| `v1 → v2` *(Red-team mock, [test_verifier.py](tests/test_verifier.py))* | Bỏ `K`, xuyên `#`, vượt `max_steps`, nhiều `ANSWER:`, giả `final_state`, `http_429` kẹp đáp án, spam `> 12k` chars | `v1` bị lọt **`7/7`** ca exploit | `v2` chặn toàn bộ (`14/14` test); sửa thêm regex `\bANSWER\s*:\|\b(?i:answer)\s*:\s*\[` để không loại nhầm chữ `"the answer:"` trong giải thích |
+| `v2 → v3` *(Audit trên dữ liệu thật)* | `5` lượt thật đi ngang qua `G` trước khi nhặt `K` (`t_0004_r2`, `t_0004_r4`, `t_0011_r0`, `t_0028_r0`, `t_0028_r4`) và `3` lượt đi tiếp sau `G` (`t_0002_r3`, `t_0013_r2`, `t_0013_r4`) | `v2` cho `5` ca đi qua `G` trước `K` thành `PASS` (`127`) | `v3` dừng ngay khi chạm `G` (khớp `env.py` & `reference_solver.py`) và thêm 2 regression test; chấm lại cả `208` lượt còn **`122 PASS`** |
 
 ---
 
-## 4. Số liệu & Mẫu bị loại *(chờ điền từ `reports/metrics.json` sau khi chạy thật)*
+## 3. Số liệu đo được & Mẫu bị loại ([reports/metrics.json](reports/metrics.json))
 
-| Chỉ số | Giá trị thật | Ghi chú cách đếm |
-|---|---|---|
-| Số task (`total_tasks`) | `TBD` | Đếm từ `data/tasks.json` |
-| Tổng lượt sinh (`total_runs`) | `TBD` | Số dòng trong `data/raw_runs.jsonl` |
-| Số lượt `PASS` / `pass_rate` | `TBD` | Đầu ra của `verify()` v2 |
-| Số giữ sau dedupe (`kept_after_dedupe`) | `TBD` | Dedupe theo `task_id + chuỗi hành động` |
-| Task toàn PASS / toàn FAIL / có cả PASS & FAIL | `TBD` | Đếm từ `reports/metrics.json` |
-| Kiểm tra tay đối chiếu verifier (`T033`) | `TBD / 30` | *(Điền kết quả chấm tay ngẫu nhiên 20–30 mẫu)* |
+| Chỉ số | Giá trị | Cách đếm / Ghi chú |
+|---|---:|---|
+| Tổng số task (`total_tasks`) | `40` | `seed 0–39` (`40/40` giải được qua `reference_solver.py`) |
+| Tổng lượt gọi sinh (`total_runs`) | `208` | `200` lượt hoàn tất + `8` lượt lỗi `http_429` (`rollouts_per_task = 5.2`) |
+| Số lượt `PASS` / `pass_rate` | `122` (`58.65%`) | Đầu ra của `verify()` `v3` trên toàn bộ `208` dòng |
+| **Dataset giữ sau dedupe (`kept_after_dedupe`)** | **`77`** | Khử trùng lặp `45` mẫu trùng `task_id + chuỗi hành động` ([dataset.jsonl](data/dataset.jsonl)) |
+| Phân bố tín hiệu theo task | `27` mixed · `9` all PASS · `4` all FAIL | `4` task `0/k PASS` (`t_0002`, `t_0004`, `t_0036`, `t_0039`) đều có nghiệm BFS |
+| Kiểm tra tay đối chiếu verifier (`T033`) | **`30 / 30`** khớp | Bốc ngẫu nhiên `30` mẫu (`seed=19`, `17 PASS / 13 FAIL`) từ [verified_runs.jsonl](data/verified_runs.jsonl) |
 
-- **Ví dụ mẫu bị loại tiêu biểu (`data/rejected_samples.jsonl`):** *(Bổ sung 2–3 `run_id` kèm `reason` sau Phase 4).*
+- **Phân rã `86` mẫu bị loại ([rejected_samples.jsonl](data/rejected_samples.jsonl)):** `wall_collision: 37`, `runtime_error: 17` (`8` `http_429` + `9` `completion_length`), `empty_action_list: 10`, `missed_checkpoint: 10`, `out_of_bounds: 7`, `moves_after_goal: 3`, `goal_not_reached: 1`, `exceeded_max_steps: 1`.
+- **Ví dụ mẫu bị loại tiêu biểu:**
+  - `t_0002_r0` (`wall_collision`): `step 6 hit '#' at (1, 2)`
+  - `t_0028_r0` (`missed_checkpoint`): `reached goal at step 1 before visiting [[1, 0]]`
+  - `t_0013_r2` (`moves_after_goal`): `reached goal at step 5 with 2 trailing move(s)`
+  - `t_0004_r0` (`empty_action_list`): model xuất `ANSWER: []` (`0 steps provided`)
 
 ---
 
-## 5. Giới hạn còn thiếu & Cách chạy lại
+## 4. Giới hạn còn thiếu & Lệnh chạy lại
 
-- **Giới hạn hiện tại:** Verifier kiểm tra tính hợp lệ đến đích trong ngân sách `max_steps`, chưa phạt nếu đường đi có bước thừa đi qua lại hợp lệ (`optimal < len <= max_steps`); giải pháp dùng single-call planning để tiết kiệm quota free-tier nên chưa đo khả năng tự sửa lỗi qua nhiều lượt quan sát môi trường.
-- **Lệnh chạy lại toàn bộ kiểm thử & pipeline:**
+- **Giới hạn:** Dùng single-call planning để vừa quota API miễn phí (chưa đo sửa sai multi-turn sau khi đụng tường); verifier `v3` kiểm tra hợp lệ trong ngân sách `max_steps`, chưa phạt đường đi hợp lệ nhưng dài hơn `optimal_steps`; `17` lượt lỗi mạng/cắt token làm giảm mẫu hữu ích ở các task `hard` (`t_0036`, `t_0039`).
+- **Chạy lại kiểm thử & tính lại toàn bộ số liệu (không cần gọi lại API):**
   ```powershell
   python -m pytest -v
+  python -m pytest src/env_gen -v
   python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl
   ```
-- **Ghi chú AI coding assistant:** Nhóm có sử dụng AI coding assistant để hỗ trợ cấu trúc Spec Kit, viết khung verifier/pipeline và kiểm thử tự động; toàn bộ logic verifier, bộ ca red-team và số liệu cuối cùng đều do thành viên nhóm tự kiểm tra và chịu trách nhiệm.
+- **Ghi chú AI coding assistant:** Hưng dùng **OpenAI Codex** cho `[US1]` (mã nguồn, test, tài liệu môi trường); Lâm dùng **Antigravity** cho Spec Kit, `[US2]` verifier/pipeline/red-team và kiểm thử tự động. Toàn bộ logic chấm, đối chiếu 30 mẫu và số liệu đều do nhóm tự chạy kiểm chứng.

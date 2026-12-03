@@ -52,7 +52,7 @@ def test_valid_mock_runs_pass(sample_tasks, mock_runs):
         run = mock_runs[rid]
         res = verify(sample_tasks[run["task_id"]], run)
         assert res["status"] == "PASS", f"{rid} unexpectedly failed: {res}"
-        assert res["verifier_version"] == "v2"
+        assert res["verifier_version"] == "v3"
         assert res["normalized_key"]
 
     # Identical action sequence on same task must yield identical normalized_key for dedupe
@@ -156,3 +156,38 @@ def test_prompt_echo_does_not_pass_and_inputs_not_mutated(sample_tasks):
     assert res["status"] == "FAIL"
     assert task == task_before
     assert run == run_before
+
+
+def test_entering_goal_before_checkpoints_fails():
+    """Entering G before visiting all K must fail immediately per 'visit K before G'."""
+    task = {
+        "task_id": "t_early_g",
+        "seed": 999,
+        "prompt": "",
+        "spec": {
+            "domain": "grid_pathfinding_v1",
+            "rows": 3,
+            "cols": 3,
+            "grid": ["S.G", "...", "..K"],
+            "start": [0, 0],
+            "goal": [0, 2],
+            "checkpoints": [[2, 2]],
+            "actions": ["U", "D", "L", "R"],
+            "max_steps": 10,
+        },
+    }
+    # Step 2 lands on G=(0,2) before collecting K=(2,2), then loops down and back
+    run = _make_run(task, 'ANSWER: ["R", "R", "D", "D", "U", "U"]')
+    res = verify(task, run)
+    assert res["status"] == "FAIL"
+    assert res["reason"].startswith("missed_checkpoint")
+
+
+def test_trailing_moves_after_goal_fails(sample_tasks):
+    """Extra moves after reaching G (even returning to G within max_steps) must fail."""
+    task = sample_tasks["t_sample_01"]
+    sol = task["ground_truth"]["reference_solution"]
+    run = _make_run(task, "ANSWER: " + json.dumps(sol + ["L", "R"]))
+    res = verify(task, run)
+    assert res["status"] == "FAIL"
+    assert res["reason"].startswith("moves_after_goal")

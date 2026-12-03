@@ -1,0 +1,29 @@
+{
+  "verifier_version": "v3",
+  "model": "openai/gpt-oss-20b",
+  "temperature": 0.7,
+  "total_tasks": 40,
+  "tasks_unrun": 0,
+  "rollouts_per_task": 5.2,
+  "total_runs": 208,
+  "error_runs": 17,
+  "pass_count": 122,
+  "fail_count": 86,
+  "pass_rate": 0.5865,
+  "kept_after_dedupe": 77,
+  "duplicates_dropped": 45,
+  "tasks_at_least_one_pass": 36,
+  "tasks_all_pass": 9,
+  "tasks_all_fail": 4,
+  "tasks_mixed_signal": 27,
+  "fail_reasons_breakdown": {
+    "wall_collision": 37,
+    "runtime_error": 17,
+    "empty_action_list": 10,
+    "missed_checkpoint": 10,
+    "out_of_bounds": 7,
+    "moves_after_goal": 3,
+    "goal_not_reached": 1,
+    "exceeded_max_steps": 1
+  }
+}

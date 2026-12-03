@@ -24,7 +24,7 @@
 - [x] T005 Lock domain-specific `spec` and `ground_truth` payload fields in `specs/001-synthetic-dataset-lab/data-model.md` and `specs/001-synthetic-dataset-lab/contracts/pipeline-contract.md`
 - [x] T006 Create 3–5 real sample tasks in `fixtures/sample_tasks.json`
 - [x] T007 [P] Create synthetic test runs (valid PASS, wrong FAIL, and exploit cases) in `fixtures/mock_runs.jsonl`
-- [ ] T008 Commit Phase 1–2 contract on `main` and create parallel branches `feat/us1-env-runner` (Nguyễn Duy Hưng · `2A202604110`) and `feat/us2-verifier-pipeline` (Nguyễn Văn Lâm · `2A202604115`) *(Note: `TEAM.md` already updated with task name)*
+- [x] T008 Commit Phase 1–2 contract on `main` and create parallel branches `feat/us1-env-runner` (Nguyễn Duy Hưng · `2A202604110`) and `feat/us2-verifier-pipeline` (Nguyễn Văn Lâm · `2A202604115`) *(completed & merged via PR #1)*
 
 **Checkpoint**: Contract frozen. Nguyễn Duy Hưng and Nguyễn Văn Lâm split immediately with zero waiting.
 
@@ -67,18 +67,18 @@
 
 ## Phase 4: Convergence & Honest Audit (`[US3]` · Minutes 75–90 · Both)
 
-- [ ] T030 Merge `feat/us1-env-runner` and `feat/us2-verifier-pipeline` into `main`
-- [ ] T031 Run `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` to produce real `data/dataset.jsonl`, `data/rejected_samples.jsonl`, and `reports/metrics.json`
-- [ ] T032 [P] Inspect all `0/k PASS` tasks from `reports/metrics.json` using `src/env_gen/reference_solver.py` to confirm failures are model errors rather than broken tasks
-- [ ] T033 [P] Manually audit 20–30 randomly sampled runs from `data/verified_runs.jsonl` and record exact human-vs-verifier agreement (e.g., `28/30`) plus any discrepancy notes
-- [ ] T034 If manual audit uncovers a real-run exploit, patch `src/verifier_pipeline/verifier.py` (`v3`), add regression test in `tests/test_verifier.py`, and re-run `python reproduce.py` over the entire raw pool
+- [x] T030 Merge `feat/us1-env-runner` and `feat/us2-verifier-pipeline` into `main`
+- [x] T031 Run `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` to produce real `data/dataset.jsonl`, `data/rejected_samples.jsonl`, and `reports/metrics.json`
+- [x] T032 [P] Inspect all `0/k PASS` tasks from `reports/metrics.json` using `src/env_gen/reference_solver.py` to confirm failures are model errors rather than broken tasks
+- [x] T033 [P] Manually audit 20–30 randomly sampled runs from `data/verified_runs.jsonl` and record exact human-vs-verifier agreement (e.g., `28/30`) plus any discrepancy notes *(audited 30 random runs `seed=19`, `17 PASS / 13 FAIL`: `30/30` agreement with `v3`)*
+- [x] T034 If manual audit uncovers a real-run exploit, patch `src/verifier_pipeline/verifier.py` (`v3`), add regression test in `tests/test_verifier.py`, and re-run `python reproduce.py` over the entire raw pool *(enforced terminal-goal rule matching `env.py` & `reference_solver.py`)*
 
 ---
 
 ## Phase 5: Polish & Submission (Minutes 90–105 · Both)
 
-- [ ] T040 Finalize 1-page `README.md` with real counts from `reports/metrics.json`, 2–3 sample rejected examples + reasons, red-team exploit summary, manual audit score, honest limitations / unfinished items, reproducibility command, and AI coding assistant attribution (if used)
+- [x] T040 Finalize 1-page `README.md` with real counts from `reports/metrics.json`, 2–3 sample rejected examples + reasons, red-team exploit summary, manual audit score, honest limitations / unfinished items, reproducibility command, and AI coding assistant attribution (if used)
 - [x] T041 [P] Nguyễn Duy Hưng (`2A202604110`) fills personal section `## NguyenDuyHung-2A202604110` in `TEAM.md` (files owned, env/task details, model config, commit/evidence)
-- [ ] T042 [P] Nguyễn Văn Lâm (`2A202604115`) fills personal section `## NguyenVanLam-2A202604115` in `TEAM.md` (verifier checks, exploit tested & patched, exact counts, reproduce command, commit/evidence)
-- [ ] T043 Run clean verification: `pytest` + `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` and confirm output matches numbers in `README.md` 100%
+- [x] T042 [P] Nguyễn Văn Lâm (`2A202604115`) fills personal section `## NguyenVanLam-2A202604115` in `TEAM.md` (verifier checks, exploit tested & patched, exact counts, reproduce command, commit/evidence)
+- [x] T043 Run clean verification: `pytest` + `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` and confirm output matches numbers in `README.md` 100%
 - [ ] T044 Commit all deliverables (`src/`, `tests/`, `data/`, `reports/`, `specs/`, `README.md`, `TEAM.md`) and push before `12:45–13:00`
