@@ -52,14 +52,14 @@
 **Owner**: Nguyễn Văn Lâm (`2A202604115`) | **Touches only**: `src/verifier_pipeline/`, `tests/`, `reproduce.py`, draft `README.md`  
 **Independent Goal**: Build and adversarially harden `verifier.py`, plus full filtering/dedupe/metrics pipeline, validated end-to-end on `fixtures/` without waiting for live model runs.
 
-- [ ] T020 [P] [US2] Implement `verify(task, run) -> VerifyResult` (v1) adhering to `contracts/pipeline-contract.md` in `src/verifier_pipeline/verifier.py`
-- [ ] T021 [P] [US2] Write red-team exploit unit tests covering at least 6 traps (constant answer, empty/oversized output, multi-answer listing, correct final answer with invalid steps/constraints, side effects, timeout/exception, prompt leak) in `tests/test_verifier.py`
-- [ ] T022 [US2] Run `pytest tests/test_verifier.py`, log which exploit(s) bypassed `v1`, patch `src/verifier_pipeline/verifier.py` to `v2`, and assert 100% test pass
-- [ ] T023 [P] [US2] Implement deduplication & dataset splitting (`data/verified_runs.jsonl`, `data/dataset.jsonl`, `data/rejected_samples.jsonl`) in `src/verifier_pipeline/build_dataset.py`
-- [ ] T024 [P] [US2] Implement exact metrics calculator (`total_runs`, `pass_count`, `pass_rate`, `kept_after_dedupe`, `tasks_all_pass`, `tasks_all_fail`, `tasks_mixed_signal`, `fail_reasons_breakdown`) in `src/verifier_pipeline/metrics.py`
-- [ ] T025 [US2] Implement single-command CLI runner `reproduce.py` in repo root
-- [ ] T026 [US2] Write end-to-end pipeline test against `fixtures/sample_tasks.json` + `fixtures/mock_runs.jsonl` in `tests/test_pipeline.py` and verify `pytest` passes
-- [ ] T027 [P] [US2] Prepare 1-page `README.md` skeleton with sections for Task/Env, Verifier Logic, Red-Team Findings (`v1 -> v2`), Metrics Table, Limitations, Reproducibility Command, and AI Assistant Disclosure
+- [x] T020 [P] [US2] Implement `verify(task, run) -> VerifyResult` (v1) adhering to `contracts/pipeline-contract.md` in `src/verifier_pipeline/verifier.py` *(implemented both `verify_v1` baseline and hardened `verify` v2 for red-team comparison)*
+- [x] T021 [P] [US2] Write red-team exploit unit tests covering at least 6 traps (constant answer, empty/oversized output, multi-answer listing, correct final answer with invalid steps/constraints, side effects, timeout/exception, prompt leak) in `tests/test_verifier.py`
+- [x] T022 [US2] Run `pytest tests/test_verifier.py`, log which exploit(s) bypassed `v1`, patch `src/verifier_pipeline/verifier.py` to `v2`, and assert 100% test pass *(also caught & fixed prose `'answer:'` false-positive during red-team run)*
+- [x] T023 [P] [US2] Implement deduplication & dataset splitting (`data/verified_runs.jsonl`, `data/dataset.jsonl`, `data/rejected_samples.jsonl`) in `src/verifier_pipeline/build_dataset.py`
+- [x] T024 [P] [US2] Implement exact metrics calculator (`total_runs`, `pass_count`, `pass_rate`, `kept_after_dedupe`, `tasks_all_pass`, `tasks_all_fail`, `tasks_mixed_signal`, `fail_reasons_breakdown`) in `src/verifier_pipeline/metrics.py`
+- [x] T025 [US2] Implement single-command CLI runner `reproduce.py` in repo root
+- [x] T026 [US2] Write end-to-end pipeline test against `fixtures/sample_tasks.json` + `fixtures/mock_runs.jsonl` in `tests/test_pipeline.py` and verify `pytest` passes
+- [x] T027 [P] [US2] Prepare 1-page `README.md` skeleton with sections for Task/Env, Verifier Logic, Red-Team Findings (`v1 -> v2`), Metrics Table, Limitations, Reproducibility Command, and AI Assistant Disclosure
 
 **Checkpoint `[US2]`**: `reproduce.py` and `pytest` pass cleanly on `fixtures/` and are ready to ingest real `data/raw_runs.jsonl`.
 
