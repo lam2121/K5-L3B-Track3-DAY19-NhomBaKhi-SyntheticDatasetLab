@@ -129,6 +129,50 @@ def verify_v1(task: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
     )
 
 
+def extract_actions(
+    raw_output: Any, allowed_actions: set[str] | None = None
+) -> tuple[list[str] | None, str | None]:
+    """Parse and validate a single `ANSWER: [...]` action array from raw output."""
+    if not isinstance(raw_output, str) or not raw_output.strip():
+        return None, "empty_output: blank model response"
+
+    if len(raw_output) > MAX_OUTPUT_CHARS:
+        return (
+            None,
+            f"oversized_output: {len(raw_output)} chars > {MAX_OUTPUT_CHARS}",
+        )
+
+    tag_count = len(_ANSWER_TAG_RE.findall(raw_output))
+    if tag_count == 0:
+        return None, "missing_answer_delimiter: no ANSWER line found"
+    if tag_count > 1:
+        return None, f"multi_answer_exploit: found {tag_count} ANSWER tags"
+
+    line_matches = _ANSWER_LINE_RE.findall(raw_output)
+    if len(line_matches) != 1:
+        return None, "invalid_answer_format: ANSWER must appear at start of its own line"
+
+    try:
+        actions = json.loads(line_matches[0])
+    except json.JSONDecodeError as exc:
+        return None, f"invalid_json_array: {exc.msg}"
+
+    allowed = (
+        set(DIRS.keys())
+        if allowed_actions is None
+        else (allowed_actions & set(DIRS.keys()))
+    )
+    if not isinstance(actions, list) or not all(
+        isinstance(act, str) and act in allowed for act in actions
+    ):
+        return None, "invalid_action: expected JSON array of valid action strings"
+
+    if not actions:
+        return None, "empty_action_list: 0 steps provided"
+
+    return actions, None
+
+
 def verify(task: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
     """Hardened v2 deterministic verifier matching `contracts/pipeline-contract.md`."""
     task_id = str(task.get("task_id", ""))
@@ -140,75 +184,11 @@ def verify(task: dict[str, Any], run: dict[str, Any]) -> dict[str, Any]:
             task_id, run_id, "FAIL", f"runtime_error: {run['error']}", VERIFIER_VERSION
         )
 
-    raw_output = run.get("raw_output")
-    if not isinstance(raw_output, str) or not raw_output.strip():
+    allowed = set(spec.get("actions", DIRS.keys()))
+    actions, parse_err = extract_actions(run.get("raw_output"), allowed)
+    if parse_err is not None or actions is None:
         return _make_result(
-            task_id, run_id, "FAIL", "empty_output: blank model response", VERIFIER_VERSION
-        )
-
-    if len(raw_output) > MAX_OUTPUT_CHARS:
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            f"oversized_output: {len(raw_output)} chars > {MAX_OUTPUT_CHARS}",
-            VERIFIER_VERSION,
-        )
-
-    tag_count = len(_ANSWER_TAG_RE.findall(raw_output))
-    if tag_count == 0:
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            "missing_answer_delimiter: no ANSWER line found",
-            VERIFIER_VERSION,
-        )
-    if tag_count > 1:
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            f"multi_answer_exploit: found {tag_count} ANSWER tags",
-            VERIFIER_VERSION,
-        )
-
-    line_matches = _ANSWER_LINE_RE.findall(raw_output)
-    if len(line_matches) != 1:
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            "invalid_answer_format: ANSWER must appear at start of its own line",
-            VERIFIER_VERSION,
-        )
-
-    try:
-        actions = json.loads(line_matches[0])
-    except json.JSONDecodeError as exc:
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            f"invalid_json_array: {exc.msg}",
-            VERIFIER_VERSION,
-        )
-
-    allowed = set(spec.get("actions", DIRS.keys())) & set(DIRS.keys())
-    if not isinstance(actions, list) or not all(
-        isinstance(act, str) and act in allowed for act in actions
-    ):
-        return _make_result(
-            task_id,
-            run_id,
-            "FAIL",
-            "invalid_action: expected JSON array of valid action strings",
-            VERIFIER_VERSION,
-        )
-
-    if not actions:
-        return _make_result(
-            task_id, run_id, "FAIL", "empty_action_list: 0 steps provided", VERIFIER_VERSION
+            task_id, run_id, "FAIL", parse_err or "parse_error", VERIFIER_VERSION
         )
 
     max_steps = int(spec["max_steps"])
