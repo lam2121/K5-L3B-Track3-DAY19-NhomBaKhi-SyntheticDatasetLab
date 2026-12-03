@@ -9,7 +9,7 @@ Hai phần: **environment** (task + verifier) và **dataset** (sinh → chấm �
 - Tên nhóm (`TenNhom`, không dấu, không khoảng trắng): `NhomBaKhi`
 - Lớp: `L3B`
 - Nơi nộp (repo, notebook hoặc thư mục; hình thức tự do, miễn người khác mở ra và hiểu được): https://github.com/lam2121/K5-L3B-Track3-DAY19-NhomBaKhi-SyntheticDatasetLab
-- Task nhóm chọn: *(chờ chốt ở `NC-01` trong `specs/001-synthetic-dataset-lab/spec.md`)*
+- Task nhóm chọn: Grid Pathfinding with Mandatory Checkpoints & Step Budget (`grid_pathfinding_v1`)
 
 ## Thành viên
 

@@ -1,0 +1,270 @@
+[
+  {
+    "task_id": "t_sample_01",
+    "seed": 101,
+    "difficulty": "easy",
+    "prompt": "You are navigating a 6x6 grid.\nLegend: S=Start, G=Goal, K=Mandatory Checkpoint (visit ALL K cells before/at G), #=Wall, .=Open.\nAllowed actions: U (up), D (down), L (left), R (right).\nConstraint: Reach G in at most 12 steps while visiting all K checkpoints and never hitting # or leaving the grid.\nGrid:\nS....K\n.##.#.\n....#.\n.###..\n......\n...#.G\nOutput your reasoning briefly, then end with exactly one line:\nANSWER: [\"R\", ...]",
+    "spec": {
+      "domain": "grid_pathfinding_v1",
+      "rows": 6,
+      "cols": 6,
+      "grid": [
+        "S....K",
+        ".##.#.",
+        "....#.",
+        ".###..",
+        "......",
+        "...#.G"
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        5,
+        5
+      ],
+      "checkpoints": [
+        [
+          0,
+          5
+        ]
+      ],
+      "max_steps": 12,
+      "actions": [
+        "U",
+        "D",
+        "L",
+        "R"
+      ]
+    },
+    "ground_truth": {
+      "optimal_steps": 10,
+      "reference_solution": [
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ]
+    }
+  },
+  {
+    "task_id": "t_sample_02",
+    "seed": 102,
+    "difficulty": "medium",
+    "prompt": "You are navigating a 7x7 grid.\nLegend: S=Start, G=Goal, K=Mandatory Checkpoint (visit ALL K cells before/at G), #=Wall, .=Open.\nAllowed actions: U (up), D (down), L (left), R (right).\nConstraint: Reach G in at most 18 steps while visiting all K checkpoints and never hitting # or leaving the grid.\nGrid:\nS..#...\n.#.#.#.\n.#...#.\n.###.#K\n.....#.\n.###...\n...#..G\nOutput your reasoning briefly, then end with exactly one line:\nANSWER: [\"R\", ...]",
+    "spec": {
+      "domain": "grid_pathfinding_v1",
+      "rows": 7,
+      "cols": 7,
+      "grid": [
+        "S..#...",
+        ".#.#.#.",
+        ".#...#.",
+        ".###.#K",
+        ".....#.",
+        ".###...",
+        "...#..G"
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        6,
+        6
+      ],
+      "checkpoints": [
+        [
+          3,
+          6
+        ]
+      ],
+      "max_steps": 18,
+      "actions": [
+        "U",
+        "D",
+        "L",
+        "R"
+      ]
+    },
+    "ground_truth": {
+      "optimal_steps": 16,
+      "reference_solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "R",
+        "R",
+        "R",
+        "R",
+        "D",
+        "R",
+        "R",
+        "U",
+        "U",
+        "D",
+        "D",
+        "D"
+      ]
+    }
+  },
+  {
+    "task_id": "t_sample_03",
+    "seed": 103,
+    "difficulty": "medium",
+    "prompt": "You are navigating a 7x7 grid.\nLegend: S=Start, G=Goal, K=Mandatory Checkpoint (visit ALL K cells before/at G), #=Wall, .=Open.\nAllowed actions: U (up), D (down), L (left), R (right).\nConstraint: Reach G in at most 26 steps while visiting all K checkpoints and never hitting # or leaving the grid.\nGrid:\nS.#...K\n..#.#..\n.##.#.#\n.......\n.####..\nK......\n....#.G\nOutput your reasoning briefly, then end with exactly one line:\nANSWER: [\"R\", ...]",
+    "spec": {
+      "domain": "grid_pathfinding_v1",
+      "rows": 7,
+      "cols": 7,
+      "grid": [
+        "S.#...K",
+        "..#.#..",
+        ".##.#.#",
+        ".......",
+        ".####..",
+        "K......",
+        "....#.G"
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        6,
+        6
+      ],
+      "checkpoints": [
+        [
+          0,
+          6
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "max_steps": 26,
+      "actions": [
+        "U",
+        "D",
+        "L",
+        "R"
+      ]
+    },
+    "ground_truth": {
+      "optimal_steps": 24,
+      "reference_solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "D",
+        "L",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "R"
+      ]
+    }
+  },
+  {
+    "task_id": "t_sample_04",
+    "seed": 104,
+    "difficulty": "hard",
+    "prompt": "You are navigating a 8x8 grid.\nLegend: S=Start, G=Goal, K=Mandatory Checkpoint (visit ALL K cells before/at G), #=Wall, .=Open.\nAllowed actions: U (up), D (down), L (left), R (right).\nConstraint: Reach G in at most 28 steps while visiting all K checkpoints and never hitting # or leaving the grid.\nGrid:\nS..#...K\n.#.#.##.\n.#......\n.####.#.\n......#.\n.#.##.#.\nK..#....\n.....#.G\nOutput your reasoning briefly, then end with exactly one line:\nANSWER: [\"R\", ...]",
+    "spec": {
+      "domain": "grid_pathfinding_v1",
+      "rows": 8,
+      "cols": 8,
+      "grid": [
+        "S..#...K",
+        ".#.#.##.",
+        ".#......",
+        ".####.#.",
+        "......#.",
+        ".#.##.#.",
+        "K..#....",
+        ".....#.G"
+      ],
+      "start": [
+        0,
+        0
+      ],
+      "goal": [
+        7,
+        7
+      ],
+      "checkpoints": [
+        [
+          0,
+          7
+        ],
+        [
+          6,
+          0
+        ]
+      ],
+      "max_steps": 28,
+      "actions": [
+        "U",
+        "D",
+        "L",
+        "R"
+      ]
+    },
+    "ground_truth": {
+      "optimal_steps": 26,
+      "reference_solution": [
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "U",
+        "U",
+        "R",
+        "R",
+        "R",
+        "R",
+        "R",
+        "U",
+        "U",
+        "R",
+        "R",
+        "U",
+        "U",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D",
+        "D"
+      ]
+    }
+  }
+]

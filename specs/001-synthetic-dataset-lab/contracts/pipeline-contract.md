@@ -40,17 +40,23 @@ def verify(task: dict, run: dict) -> dict:
 
 ---
 
-## 3. Output Format & Parsing Contract (Anti-Exploit Rules)
+## 3. Output Format & Parsing Contract (Anti-Exploit Rules for `grid_pathfinding_v1`)
 
-1. **Prompt Output Delimiter (locked in Phase 2 `NC-04`):**
-   - Model prompt instructs the model to emit its final answer using the agreed delimiter (e.g., final line `ANSWER: <payload>` or a single fenced ```` ```json ```` block).
-   - Verifier extracts ONLY from that designated position — NEVER scans the whole string with `if expected in raw_output` (prevents multi-answer listing exploit).
-2. **Error / Timeout Guard:**
+1. **Prompt Output Delimiter (locked `NC-04`):**
+   - Model prompt instructs the model to end with a single line formatted exactly as `ANSWER: ["U", "R", ...]` (a JSON array of valid actions from `["U", "D", "L", "R"]`).
+   - Verifier extracts ONLY from `ANSWER:` — requiring **exactly one** `ANSWER:` occurrence (or rejecting multiple `ANSWER:` blocks to defeat multi-answer listing exploits).
+   - Verifier MUST NOT scan raw text for individual direction letters or rely on `run["final_state"]`.
+2. **Error / Timeout / Empty Guard:**
    - If `run.get("error")` is not `None`, or `not run.get("raw_output", "").strip()`, `verify()` MUST immediately return `status="FAIL"` with explicit `reason="runtime_error"` or `"empty_output"`.
 3. **Oversized Output Guard:**
-   - Responses exceeding the agreed character/token cap (e.g., `> 10,000` chars) MUST return `FAIL` (`reason="oversized_output"`), preventing brute-force spam attacks.
-4. **No Side Effects / Sandboxing:**
-   - If verification executes SQL or Python code, it MUST run per-run against an isolated in-memory / temporary copy (`sqlite3.connect(":memory:")` or temp workspace) so one run cannot mutate state for subsequent runs.
+   - Responses exceeding `12,000` chars or action lists longer than `max_steps` MUST return `FAIL` (`reason="oversized_output"` or `"exceeded_max_steps"`), preventing brute-force spam or step-budget bypass.
+4. **Full Trajectory Replay Rules (Mandatory Checks):**
+   - Every action MUST be in `{"U", "D", "L", "R"}`.
+   - Each step MUST stay inside `[0, rows) × [0, cols)` and MUST NOT land on `#` (`wall_collision`).
+   - Every coordinate in `task["spec"]["checkpoints"]` MUST be visited before or upon reaching `goal` (`missed_checkpoint`).
+   - Final position after executing the sequence MUST equal `task["spec"]["goal"]` (`goal_not_reached`).
+   - Total moves MUST satisfy `1 <= len(actions) <= task["spec"]["max_steps"]` (unless `start == goal` and `checkpoints == []`, though generator forbids trivial `start == goal`).
+   - No moves allowed after terminating or malformed extra non-string elements in JSON array.
 
 ---
 

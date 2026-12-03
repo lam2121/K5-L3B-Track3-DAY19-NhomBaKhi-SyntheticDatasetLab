@@ -1,18 +1,18 @@
 # Feature Specification: Lab 19 Synthetic Dataset Pipeline
 
 - **Feature ID**: `001-synthetic-dataset-lab`
-- **Status**: `Draft — Lock Open Clarifications in Phase 2 (First 10 min)`
+- **Status**: `Locked — Ready for Phase 3 Parallel Execution`
 - **Timebox**: `105 minutes` (submit `12:45–13:00`)
 - **Team Split**: 2 independent engineers (`Nguyễn Duy Hưng - 2A202604110` = `[US1]`, `Nguyễn Văn Lâm - 2A202604115` = `[US2]`, Converge = `[US3]`)
 
 ---
 
-## Open Clarifications (Resolve in Minutes 0–10 Together)
+## Resolved Specifications (Locked in Phase 2)
 
-- `[NEEDS CLARIFICATION: NC-01 — Chosen Task Domain]` Select one self-contained, machine-verifiable task domain where grading depends only on the `Task` payload + `RawRun` output (recommended: Constraint Scheduling JSON, SQLite SQL queries over fixed schema, Python function + unit tests, or Grid Pathfinding).
-- `[NEEDS CLARIFICATION: NC-02 — Model & Free Runtime]` Specify model name, quantization/provider, and inference endpoint (e.g., Ollama local `qwen3:1.7b` / `llama3.2:3b`, Google Colab vLLM, or free-tier API with rate-limit logging).
-- `[NEEDS CLARIFICATION: NC-03 — Target Rollout Scale]` Specify target `N` tasks and `k` rollouts per task (recommended for 105-min timebox: `N = 30–60`, `k = 4–8`, total `120–400` runs).
-- `[NEEDS CLARIFICATION: NC-04 — Strict Output Delimiter]` Confirm exact format expected from the model (e.g., fenced ` ```json ` block or `ANSWER: <payload>` on final line) so `run_model` prompt and `verifier` parser agree from minute 10.
+- **NC-01 — Chosen Task Domain**: **Grid Pathfinding with Mandatory Checkpoints & Step Budget (`grid_pathfinding_v1`)**. Each task is a deterministic `rows × cols` ASCII grid (`S` = start, `G` = goal, `#` = wall, `K` = mandatory checkpoints/keys, `.` = open cell) with allowed actions `["U", "D", "L", "R"]` and strict `max_steps` budget (`optimal_steps + slack`).
+- **NC-02 — Model & Free Runtime**: **Free-tier LLM API** (Gemini free tier via `google-genai` or Groq / OpenRouter via `requests`; exact model ID, date, and temperature logged per run in `data/raw_runs.jsonl` and `README.md`). One inference call generates an action trajectory, which `env.py` executes step-by-step via `reset(seed)` and `step(action)`.
+- **NC-03 — Target Rollout Scale**: **`40` tasks × `5` rollouts = `200` total runs** (preceded by a 10-task × 2-rollout calibration pilot).
+- **NC-04 — Strict Output Delimiter**: Model MUST conclude its response with a single JSON action array prefixed by `ANSWER:`, e.g. `ANSWER: ["R", "D", "R"]` (no multiple `ANSWER:` lines). Verifier parses ONLY the final `ANSWER:` JSON array and rejects multi-answer listing or trailing garbage.
 
 ---
 

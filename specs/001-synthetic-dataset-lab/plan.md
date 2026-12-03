@@ -8,10 +8,10 @@
 
 ## 1. Technical Context
 
-- **Language & Runtime**: Python 3.12+ (standard library + `pytest`; optional `sqlite3` / `openai` or `requests` depending on chosen model endpoint).
-- **Model Execution**: Free local/cloud open model (`0.5B–8B` recommended via Ollama, Colab vLLM, or free-tier API).
+- **Language & Runtime**: Python 3.12+ (standard library + `pytest`; `google-genai` / `requests` for free-tier API inference).
+- **Model Execution**: Free-tier API (Gemini free tier / Groq / OpenRouter) generating action sequences (`200` calls total for `40 × 5`), executed deterministically through `env.reset(seed)` and `env.step(action)`.
 - **Storage Format**: Plain UTF-8 JSON / JSONL for human readability, Git diffability, and offline re-grading.
-- **Execution Constraint**: 105-minute session -> minimize external dependencies and keep tasks self-contained inside `data/tasks.json`.
+- **Execution Constraint**: 105-minute session -> `grid_pathfinding_v1` tasks are 100% self-contained in `data/tasks.json` and solved optimally via BFS (`reference_solver.py`).
 
 ---
 

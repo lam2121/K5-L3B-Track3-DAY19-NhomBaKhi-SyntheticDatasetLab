@@ -14,14 +14,29 @@ Produced by **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/task_gen.py`). 
   "task_id": "t_0001",
   "seed": 0,
   "difficulty": "medium",
-  "prompt": "Full prompt text presented to the model (MUST NOT leak answer).",
+  "prompt": "Full grid & rules prompt presented to the model ending with ANSWER: [\"U\", ...].",
   "spec": {
-    "domain": "<NC-01 domain name>",
-    "constraints_or_inputs": {}
+    "domain": "grid_pathfinding_v1",
+    "rows": 7,
+    "cols": 7,
+    "grid": [
+      "S..#...",
+      ".#.#.#.",
+      ".#...#.",
+      ".###.#K",
+      ".....#.",
+      ".###...",
+      "...#..G"
+    ],
+    "start": [0, 0],
+    "goal": [6, 6],
+    "checkpoints": [[3, 6]],
+    "max_steps": 16,
+    "actions": ["U", "D", "L", "R"]
   },
   "ground_truth": {
-    "expected": null,
-    "reference_solution": "<verified valid solution from reference_solver.py>"
+    "optimal_steps": 14,
+    "reference_solution": ["R", "R", "D", "D", "R", "R", "D", "R", "R", "D", "L", "L", "D", "D"]
   }
 }
 ```
@@ -29,7 +44,8 @@ Produced by **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/task_gen.py`). 
 ### Rules
 - `task_id` MUST be unique across `data/tasks.json`.
 - `seed` MUST deterministically reproduce the exact same `Task`.
-- `prompt` MUST NOT contain `ground_truth.expected` or `ground_truth.reference_solution`.
+- `spec.grid` uses single characters only: `S` (start), `G` (goal), `#` (wall), `K` (mandatory checkpoint), `.` (open).
+- `prompt` MUST NOT contain `ground_truth.optimal_steps` or `ground_truth.reference_solution`.
 
 ---
 
@@ -43,20 +59,29 @@ Produced by **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/run_model.py`).
   "task_id": "t_0001",
   "seed": 0,
   "rollout_idx": 0,
-  "model": "qwen3:1.7b",
+  "model": "gemini-2.5-flash",
   "temperature": 0.7,
   "prompt": "Exact prompt sent to model",
-  "raw_output": "Full raw response text from model",
-  "steps": [],
-  "final_state": null,
+  "raw_output": "Reasoning...\nANSWER: [\"R\", \"R\", \"D\"]",
+  "steps": [
+    {"step": 1, "action": "R", "pos": [0, 1], "collected": [], "valid": true}
+  ],
+  "final_state": {
+    "pos": [6, 6],
+    "collected": [[3, 6]],
+    "steps_taken": 14,
+    "reached_goal": true,
+    "terminated_reason": "reached_goal"
+  },
   "error": null,
   "latency_ms": 842
 }
 ```
 
 ### Rules
-- Every attempted rollout MUST write one line, even if `error` is non-null (timeout, API error, malformed output).
-- `steps` and `final_state` hold multi-turn action trajectories if the chosen domain is multi-turn; empty `[]` / `null` if single-turn.
+- Every attempted rollout MUST write one line, even if `error` is non-null (timeout, API rate-limit error, malformed output).
+- `steps` and `final_state` record `env.step(action)` execution over the parsed candidate action sequence (or `[]` / `null` if parsing failed).
+- **Anti-tampering rule**: `verifier.py` MUST replay the parsed `ANSWER:` actions directly on `task["spec"]` and MUST NOT blindly trust `final_state.reached_goal`.
 
 ---
 

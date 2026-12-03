@@ -10,8 +10,8 @@
 
 ## Phase 1: Setup (Minutes 0–5 · Joint)
 
-- [ ] T001 Create project folders `src/env_gen/`, `src/verifier_pipeline/`, `tests/`, `fixtures/`, `data/`, `reports/`
-- [ ] T002 [P] Initialize package markers `src/env_gen/__init__.py` and `src/verifier_pipeline/__init__.py`
+- [x] T001 Create project folders `src/env_gen/`, `src/verifier_pipeline/`, `tests/`, `fixtures/`, `data/`, `reports/`
+- [x] T002 [P] Initialize package markers `src/env_gen/__init__.py` and `src/verifier_pipeline/__init__.py`
 - [x] T003 [P] Fill group header (`TenNhom`, `L3B`, submission link, member names & MSSV) in `TEAM.md` *(Note: `Task nhóm chọn` will be added at T008 after NC-01 is resolved)*
 
 ---
@@ -20,11 +20,11 @@
 
 > **Purpose**: Resolve `NC-01..NC-04` and freeze schemas + fixtures so Nguyễn Duy Hưng and Nguyễn Văn Lâm work 100% independently from Minute 10 to Minute 75.
 
-- [ ] T004 Resolve `NC-01..NC-04` (task domain, model/provider, `N × k` scale, strict output delimiter) in `specs/001-synthetic-dataset-lab/spec.md`
-- [ ] T005 Lock domain-specific `spec` and `ground_truth` payload fields in `specs/001-synthetic-dataset-lab/data-model.md` and `specs/001-synthetic-dataset-lab/contracts/pipeline-contract.md`
-- [ ] T006 Create 3–5 real sample tasks in `fixtures/sample_tasks.json`
-- [ ] T007 [P] Create synthetic test runs (valid PASS, wrong FAIL, and exploit cases) in `fixtures/mock_runs.jsonl`
-- [ ] T008 Update `TEAM.md` with chosen task name and create parallel branches `feat/us1-env-runner` (Nguyễn Duy Hưng · `2A202604110`) and `feat/us2-verifier-pipeline` (Nguyễn Văn Lâm · `2A202604115`)
+- [x] T004 Resolve `NC-01..NC-04` (task domain, model/provider, `N × k` scale, strict output delimiter) in `specs/001-synthetic-dataset-lab/spec.md`
+- [x] T005 Lock domain-specific `spec` and `ground_truth` payload fields in `specs/001-synthetic-dataset-lab/data-model.md` and `specs/001-synthetic-dataset-lab/contracts/pipeline-contract.md`
+- [x] T006 Create 3–5 real sample tasks in `fixtures/sample_tasks.json`
+- [x] T007 [P] Create synthetic test runs (valid PASS, wrong FAIL, and exploit cases) in `fixtures/mock_runs.jsonl`
+- [ ] T008 Commit Phase 1–2 contract on `main` and create parallel branches `feat/us1-env-runner` (Nguyễn Duy Hưng · `2A202604110`) and `feat/us2-verifier-pipeline` (Nguyễn Văn Lâm · `2A202604115`) *(Note: `TEAM.md` already updated with task name)*
 
 **Checkpoint**: Contract frozen. Nguyễn Duy Hưng and Nguyễn Văn Lâm split immediately with zero waiting.
 
