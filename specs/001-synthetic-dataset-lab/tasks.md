@@ -52,7 +52,7 @@
 **Owner**: Nguyễn Văn Lâm (`2A202604115`) | **Touches only**: `src/verifier_pipeline/`, `tests/`, `reproduce.py`, draft `README.md`  
 **Independent Goal**: Build and adversarially harden `verifier.py`, plus full filtering/dedupe/metrics pipeline, validated end-to-end on `fixtures/` without waiting for live model runs.
 
-- [ ] T020 [P] [US2] Implement `verify(task, run) -> VerifyResult` (v1) adhering to `contracts/pipeline-contract.md` in `src/verifier_pipeline/verifier.py`
+- [x] T020 [P] [US2] Implement `verify(task, run) -> VerifyResult` (v1) adhering to `contracts/pipeline-contract.md` in `src/verifier_pipeline/verifier.py` *(implemented both `verify_v1` baseline and hardened `verify` v2 for red-team comparison)*
 - [ ] T021 [P] [US2] Write red-team exploit unit tests covering at least 6 traps (constant answer, empty/oversized output, multi-answer listing, correct final answer with invalid steps/constraints, side effects, timeout/exception, prompt leak) in `tests/test_verifier.py`
 - [ ] T022 [US2] Run `pytest tests/test_verifier.py`, log which exploit(s) bypassed `v1`, patch `src/verifier_pipeline/verifier.py` to `v2`, and assert 100% test pass
 - [ ] T023 [P] [US2] Implement deduplication & dataset splitting (`data/verified_runs.jsonl`, `data/dataset.jsonl`, `data/rejected_samples.jsonl`) in `src/verifier_pipeline/build_dataset.py`
