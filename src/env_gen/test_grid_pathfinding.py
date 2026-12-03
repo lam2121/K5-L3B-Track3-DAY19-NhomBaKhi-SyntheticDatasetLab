@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from .env import GridEnvironment
+from .reference_solver import solve
 
 
 FIXTURE_FILE = Path(__file__).resolve().parents[2] / "fixtures" / "sample_tasks.json"
@@ -87,3 +88,41 @@ def test_reset_requires_the_loaded_task_seed():
 
     with pytest.raises(ValueError, match="seed"):
         env.reset(-1)
+
+
+@pytest.mark.parametrize("task", SAMPLE_TASKS, ids=lambda task: task["task_id"])
+def test_solver_finds_the_optimal_distance_for_every_fixture(task):
+    solution = solve(task["spec"])
+
+    assert solution is not None
+    assert len(solution) == task["ground_truth"]["optimal_steps"]
+    env = GridEnvironment(task)
+    for action in solution:
+        assert env.step(action)["valid"] is True
+    assert env.final_state["terminated_reason"] == "reached_goal"
+
+
+def test_solver_can_revisit_a_position_after_collecting_a_checkpoint():
+    task = make_task(["##K##", "S...G"], [1, 0], [1, 4], [[0, 2]], 6)
+
+    assert solve(task["spec"]) == list("RRUDRR")
+
+
+@pytest.mark.parametrize(
+    "task",
+    [
+        make_task(["S#G"], [0, 0], [0, 2], [], 4),
+        make_task(["SGK"], [0, 0], [0, 1], [[0, 2]], 4),
+        make_task(["S.G"], [0, 0], [0, 2], [], 1),
+    ],
+    ids=["walled_off", "checkpoint_after_goal", "over_budget"],
+)
+def test_solver_returns_none_when_no_legal_path_fits(task):
+    assert solve(task["spec"]) is None
+
+
+def test_solver_can_find_a_deterministic_optimum_before_a_budget_is_set():
+    spec = make_task(["S.", ".G"], [0, 0], [1, 1], [], 2)["spec"]
+    del spec["max_steps"]
+
+    assert solve(spec) == ["D", "R"]
