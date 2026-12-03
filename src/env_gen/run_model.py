@@ -11,6 +11,7 @@ from math import isfinite
 from pathlib import Path
 
 import requests
+from dotenv import dotenv_values
 
 from .env import GridEnvironment
 from .groq_client import DEFAULT_MODEL, ProviderError, complete
@@ -18,6 +19,7 @@ from .groq_client import DEFAULT_MODEL, ProviderError, complete
 
 MAX_OUTPUT_CHARS = 12_000
 MAX_RETRY_WAIT = 60
+DOTENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
 
 def _parse_actions(raw_output: str, allowed: tuple[str, ...]) -> list[str] | None:
@@ -178,11 +180,16 @@ def main(args: list[str] | None = None) -> None:
     if not 0 <= options.retries <= 5 or not isfinite(options.interval) or options.interval < 0:
         parser.error("--retries must be between 0 and 5 and --interval must be finite and nonnegative")
 
-    api_key = os.environ.get("GROQ_API_KEY", "").strip()
-    if not api_key:
-        parser.error("GROQ_API_KEY is required in the environment")
-
     try:
+        api_key = os.environ.get("GROQ_API_KEY", "").strip()
+        if not api_key:
+            # Read just the API key without changing the process environment.
+            # https://saurabh-kumar.com/python-dotenv/reference/#dotenv_values
+            config = dotenv_values(DOTENV_PATH, interpolate=False, encoding="utf-8-sig")
+            api_key = (config.get("GROQ_API_KEY") or "").strip()
+        if not api_key:
+            parser.error("Set GROQ_API_KEY in the project .env file or in the environment")
+
         tasks = json.loads(options.tasks.read_text(encoding="utf-8"))
         if not isinstance(tasks, list):
             raise ValueError("Task input must be a JSON array")

@@ -143,6 +143,7 @@ def test_cli_selects_tasks_and_requires_an_api_key(tmp_path, monkeypatch):
     task_path.write_text(json.dumps(tasks), encoding="utf-8")
     args = ["--tasks", str(task_path), "--output", str(output), "--task-limit", "1", "--rollouts", "1"]
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr(run_model, "DOTENV_PATH", tmp_path / ".env", raising=False)
 
     with pytest.raises(SystemExit) as failure:
         run_model.main(args)
@@ -156,3 +157,26 @@ def test_cli_selects_tasks_and_requires_an_api_key(tmp_path, monkeypatch):
     assert request.call_args.args[1] == "test-key"
     assert request.call_args.kwargs["prompt"] == tasks[0]["prompt"]
     assert [record["task_id"] for record in read_runs(output)] == [tasks[0]["task_id"]]
+
+
+@pytest.mark.parametrize("process_key", [None, "key-from-process"])
+def test_cli_uses_dotenv_as_fallback_without_loading_other_variables(tmp_path, monkeypatch, process_key):
+    task = generate_task(0)
+    task_path, output = tmp_path / "tasks.json", tmp_path / "raw.jsonl"
+    task_path.write_text(json.dumps([task]), encoding="utf-8")
+    env_path = tmp_path / ".env"
+    env_path.write_text('GROQ_API_KEY="key-from-file"\nLAB_UNRELATED=example\n', encoding="utf-8-sig")
+    monkeypatch.setattr(run_model, "DOTENV_PATH", env_path, raising=False)
+    monkeypatch.delenv("LAB_UNRELATED", raising=False)
+    if process_key is None:
+        monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    else:
+        monkeypatch.setenv("GROQ_API_KEY", process_key)
+    request = Mock(return_value=answer(task))
+    monkeypatch.setattr(run_model, "complete", request)
+
+    run_model.main(["--tasks", str(task_path), "--output", str(output), "--rollouts", "1"])
+
+    assert request.call_args.args[1] == (process_key or "key-from-file")
+    assert "LAB_UNRELATED" not in run_model.os.environ
+    assert "key-from-file" not in output.read_text(encoding="utf-8")
