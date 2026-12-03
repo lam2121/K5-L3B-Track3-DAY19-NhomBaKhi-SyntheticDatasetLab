@@ -3,7 +3,7 @@
 - **Feature ID**: `001-synthetic-dataset-lab`
 - **Status**: `Draft — Lock Open Clarifications in Phase 2 (First 10 min)`
 - **Timebox**: `105 minutes` (submit `12:45–13:00`)
-- **Team Split**: 2 independent engineers (`Person 1` = `[US1]`, `Person 2` = `[US2]`, Converge = `[US3]`)
+- **Team Split**: 2 independent engineers (`Nguyễn Duy Hưng - 2A202604110` = `[US1]`, `Nguyễn Văn Lâm - 2A202604115` = `[US2]`, Converge = `[US3]`)
 
 ---
 
@@ -18,19 +18,19 @@
 
 ## User Stories & Acceptance Scenarios
 
-### `[US1]` Task Environment, Solvability Check & Raw Rollout Generation *(Owner: Person 1)*
+### `[US1]` Task Environment, Solvability Check & Raw Rollout Generation *(Owner: Nguyễn Duy Hưng · 2A202604110)*
 
 **Goal:** Build a deterministic environment and task generator, verify every seed is solvable, calibrate difficulty via a small pilot, and generate raw model rollouts without waiting for the final verifier.
 
 **Acceptance Scenarios:**
 1. **Given** a range of integer seeds `0..N-1`, **When** `task_gen.py` generates `data/tasks.json`, **Then** every task matches `data-model.md` (`Task` schema) and reproduces identically on re-run with the same seed.
 2. **Given** `data/tasks.json`, **When** `reference_solver.py` executes against all generated tasks, **Then** 100% of tasks are proven solvable (or unsolvable seeds are filtered/regenerated before model inference).
-3. **Given** a 10-task × 2-rollout pilot, **When** Person 1 inspects outputs and timing, **Then** task difficulty / temperature is adjusted so outputs follow the agreed delimiter and avoid trivial `0%` or `100%` pass collapse.
+3. **Given** a 10-task × 2-rollout pilot, **When** Nguyễn Duy Hưng inspects outputs and timing, **Then** task difficulty / temperature is adjusted so outputs follow the agreed delimiter and avoid trivial `0%` or `100%` pass collapse.
 4. **Given** the calibrated task suite, **When** `run_model.py` runs `N × k` rollouts, **Then** every attempt (including errors/timeouts) is persisted verbatim to `data/raw_runs.jsonl` matching the frozen `RawRun` contract.
 
 ---
 
-### `[US2]` Deterministic Verifier, Red-Team Audit & Dataset Filtering *(Owner: Person 2)*
+### `[US2]` Deterministic Verifier, Red-Team Audit & Dataset Filtering *(Owner: Nguyễn Văn Lâm · 2A202604115)*
 
 **Goal:** Build an objective code verifier, red-team it against adversarial/lazy model outputs, and implement a reproducible filtering, deduplication, and metrics pipeline tested against mock fixtures without waiting for live model inference.
 

@@ -23,8 +23,8 @@
 3. Neither teammate may require live completion of the other's implementation during Phase 3 (`Phút 10–75`); verification and filtering MUST be developed and tested against `fixtures/` independently.
 
 ## Article V — Disjoint Code Ownership
-1. **Person 1 (`[US1]`)** owns `src/env_gen/` and raw artifacts (`data/tasks.json`, `data/raw_runs.jsonl`).
-2. **Person 2 (`[US2]`)** owns `src/verifier_pipeline/`, `tests/`, and processed outputs (`data/dataset.jsonl`, `data/rejected_samples.jsonl`, `reports/metrics.json`).
+1. **Nguyễn Duy Hưng — `2A202604110` (`[US1]`)** owns `src/env_gen/` and raw artifacts (`data/tasks.json`, `data/raw_runs.jsonl`).
+2. **Nguyễn Văn Lâm — `2A202604115` (`[US2]`)** owns `src/verifier_pipeline/`, `tests/`, and processed outputs (`data/dataset.jsonl`, `data/rejected_samples.jsonl`, `reports/metrics.json`).
 3. Both share ownership of `specs/001-synthetic-dataset-lab/` (frozen after Phase 2) and converge in Phase 4–5 on `README.md` and `TEAM.md`.
 
 ## Article VI — Free Compute, Small Footprint & AI Attribution

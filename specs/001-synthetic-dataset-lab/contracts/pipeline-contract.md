@@ -1,6 +1,6 @@
 # Pipeline Interface Contract (`[US1]` <-> `[US2]`)
 
-> **Purpose:** Decouples Person 1 (`src/env_gen/`) and Person 2 (`src/verifier_pipeline/`) so both work from Minute 10 to Minute 75 with **zero waiting**.
+> **Purpose:** Decouples **Nguyễn Duy Hưng (`2A202604110`, `src/env_gen/`)** and **Nguyễn Văn Lâm (`2A202604115`, `src/verifier_pipeline/`)** so both work from Minute 10 to Minute 75 with **zero waiting**.
 
 ---
 
@@ -8,16 +8,16 @@
 
 | Artifact | Producer | Consumer | Format |
 |---|---|---|---|
-| `data/tasks.json` | Person 1 (`task_gen.py`) | Person 1 (`run_model.py`), Person 2 (`build_dataset.py`) | JSON list of `Task` objects |
-| `data/raw_runs.jsonl` | Person 1 (`run_model.py`) | Person 2 (`build_dataset.py`) | UTF-8 JSONL of `RawRun` objects |
-| `fixtures/sample_tasks.json` | Both (Phase 2) | Person 1 (pilot), Person 2 (unit/red-team tests) | 3–5 valid `Task` objects |
-| `fixtures/mock_runs.jsonl` | Both / Person 2 (Phase 2) | Person 2 (`test_verifier.py`, `test_pipeline.py`) | Synthetic `PASS`, `FAIL`, and exploit `RawRun` lines |
+| `data/tasks.json` | Nguyễn Duy Hưng (`task_gen.py`) | Nguyễn Duy Hưng (`run_model.py`), Nguyễn Văn Lâm (`build_dataset.py`) | JSON list of `Task` objects |
+| `data/raw_runs.jsonl` | Nguyễn Duy Hưng (`run_model.py`) | Nguyễn Văn Lâm (`build_dataset.py`) | UTF-8 JSONL of `RawRun` objects |
+| `fixtures/sample_tasks.json` | Both (Phase 2) | Nguyễn Duy Hưng (pilot), Nguyễn Văn Lâm (unit/red-team tests) | 3–5 valid `Task` objects |
+| `fixtures/mock_runs.jsonl` | Both / Nguyễn Văn Lâm (Phase 2) | Nguyễn Văn Lâm (`test_verifier.py`, `test_pipeline.py`) | Synthetic `PASS`, `FAIL`, and exploit `RawRun` lines |
 
 ---
 
 ## 2. Python Function Signature Contract
 
-Person 2's verifier MUST expose a pure function matching this exact signature so `build_dataset.py` and any external reviewer can invoke it cleanly:
+Nguyễn Văn Lâm's verifier MUST expose a pure function matching this exact signature so `build_dataset.py` and any external reviewer can invoke it cleanly:
 
 ```python
 def verify(task: dict, run: dict) -> dict:
@@ -56,7 +56,7 @@ def verify(task: dict, run: dict) -> dict:
 
 ## 4. Integration CLI Contract (`reproduce.py`)
 
-Person 2 provides a single command in repository root:
+Nguyễn Văn Lâm provides a single command in repository root:
 
 ```powershell
 python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl

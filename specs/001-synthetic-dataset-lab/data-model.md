@@ -7,7 +7,7 @@
 
 ## 1. `Task` (`data/tasks.json` — array of objects)
 
-Produced by **Person 1** (`src/env_gen/task_gen.py`). Read by **Person 1** (`run_model.py`) and **Person 2** (`verifier.py`).
+Produced by **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/task_gen.py`). Read by **Nguyễn Duy Hưng** (`run_model.py`) and **Nguyễn Văn Lâm** (`verifier.py`).
 
 ```json
 {
@@ -35,7 +35,7 @@ Produced by **Person 1** (`src/env_gen/task_gen.py`). Read by **Person 1** (`run
 
 ## 2. `RawRun` (`data/raw_runs.jsonl` — 1 JSON object per line)
 
-Produced by **Person 1** (`src/env_gen/run_model.py`). Read by **Person 2** (`build_dataset.py`).
+Produced by **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/run_model.py`). Read by **Nguyễn Văn Lâm (`2A202604115`)** (`build_dataset.py`).
 
 ```json
 {
@@ -62,7 +62,7 @@ Produced by **Person 1** (`src/env_gen/run_model.py`). Read by **Person 2** (`bu
 
 ## 3. `VerifyResult` (attached in `data/verified_runs.jsonl`)
 
-Produced by **Person 2** (`src/verifier_pipeline/verifier.py`).
+Produced by **Nguyễn Văn Lâm (`2A202604115`)** (`src/verifier_pipeline/verifier.py`).
 
 ```json
 {
@@ -84,7 +84,7 @@ Produced by **Person 2** (`src/verifier_pipeline/verifier.py`).
 
 ## 4. `DatasetRecord` (`data/dataset.jsonl`) & `RejectedSample` (`data/rejected_samples.jsonl`)
 
-Produced by **Person 2** (`src/verifier_pipeline/build_dataset.py`).
+Produced by **Nguyễn Văn Lâm (`2A202604115`)** (`src/verifier_pipeline/build_dataset.py`).
 
 - **`data/dataset.jsonl`**: Deduplicated `PASS` runs containing `{run_id, task_id, prompt, raw_output, steps, extracted_answer, model, verifier_version}`.
 - **`data/rejected_samples.jsonl`**: `FAIL` runs (or representative sample subset + summary) containing `{run_id, task_id, prompt, raw_output, status: "FAIL", reason, verifier_version}`.
@@ -93,7 +93,7 @@ Produced by **Person 2** (`src/verifier_pipeline/build_dataset.py`).
 
 ## 5. `DatasetMetrics` (`reports/metrics.json`)
 
-Produced by **Person 2** (`src/verifier_pipeline/metrics.py`). Directly feeds `README.md`.
+Produced by **Nguyễn Văn Lâm (`2A202604115`)** (`src/verifier_pipeline/metrics.py`). Directly feeds `README.md`.
 
 ```json
 {

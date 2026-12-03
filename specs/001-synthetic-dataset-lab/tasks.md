@@ -4,7 +4,7 @@
 **Prerequisites**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md), [pipeline-contract.md](contracts/pipeline-contract.md), [constitution.md](../../.specify/memory/constitution.md)  
 **Format**: `- [ ] [TaskID] [P?] [Story?] Description with exact file path`  
 - `[P]` = Parallelizable (touches separate files, zero dependency on incomplete sibling tasks)  
-- `[US1]` = Person 1 (`src/env_gen/`), `[US2]` = Person 2 (`src/verifier_pipeline/` & `tests/`), `[US3]` = Both
+- `[US1]` = **Nguyễn Duy Hưng (`2A202604110`)** (`src/env_gen/`), `[US2]` = **Nguyễn Văn Lâm (`2A202604115`)** (`src/verifier_pipeline/` & `tests/`), `[US3]` = Both
 
 ---
 
@@ -12,27 +12,27 @@
 
 - [ ] T001 Create project folders `src/env_gen/`, `src/verifier_pipeline/`, `tests/`, `fixtures/`, `data/`, `reports/`
 - [ ] T002 [P] Initialize package markers `src/env_gen/__init__.py` and `src/verifier_pipeline/__init__.py`
-- [ ] T003 [P] Fill group header (`TenNhom`, `L3B`, submission link, member names & MSSV) in `TEAM.md`
+- [x] T003 [P] Fill group header (`TenNhom`, `L3B`, submission link, member names & MSSV) in `TEAM.md` *(Note: `Task nhóm chọn` will be added at T008 after NC-01 is resolved)*
 
 ---
 
 ## Phase 2: Foundational — Contract Lock (Minutes 5–10 · BLOCKING GATE)
 
-> **Purpose**: Resolve `NC-01..NC-04` and freeze schemas + fixtures so Person 1 and Person 2 work 100% independently from Minute 10 to Minute 75.
+> **Purpose**: Resolve `NC-01..NC-04` and freeze schemas + fixtures so Nguyễn Duy Hưng and Nguyễn Văn Lâm work 100% independently from Minute 10 to Minute 75.
 
 - [ ] T004 Resolve `NC-01..NC-04` (task domain, model/provider, `N × k` scale, strict output delimiter) in `specs/001-synthetic-dataset-lab/spec.md`
 - [ ] T005 Lock domain-specific `spec` and `ground_truth` payload fields in `specs/001-synthetic-dataset-lab/data-model.md` and `specs/001-synthetic-dataset-lab/contracts/pipeline-contract.md`
 - [ ] T006 Create 3–5 real sample tasks in `fixtures/sample_tasks.json`
 - [ ] T007 [P] Create synthetic test runs (valid PASS, wrong FAIL, and exploit cases) in `fixtures/mock_runs.jsonl`
-- [ ] T008 Update `TEAM.md` with chosen task name and create parallel branches `feat/us1-env-runner` (Person 1) and `feat/us2-verifier-pipeline` (Person 2)
+- [ ] T008 Update `TEAM.md` with chosen task name and create parallel branches `feat/us1-env-runner` (Nguyễn Duy Hưng · `2A202604110`) and `feat/us2-verifier-pipeline` (Nguyễn Văn Lâm · `2A202604115`)
 
-**Checkpoint**: Contract frozen. Person 1 and Person 2 split immediately with zero waiting.
+**Checkpoint**: Contract frozen. Nguyễn Duy Hưng and Nguyễn Văn Lâm split immediately with zero waiting.
 
 ---
 
-## Phase 3A: User Story 1 — Environment, Solvability & Raw Generation (Minutes 10–75 · Person 1)
+## Phase 3A: User Story 1 — Environment, Solvability & Raw Generation (Minutes 10–75 · Nguyễn Duy Hưng · `2A202604110`)
 
-**Owner**: Person 1 | **Touches only**: `src/env_gen/`, `data/tasks.json`, `data/raw_runs.jsonl`  
+**Owner**: Nguyễn Duy Hưng (`2A202604110`) | **Touches only**: `src/env_gen/`, `data/tasks.json`, `data/raw_runs.jsonl`  
 **Independent Goal**: Generate verified-solvable tasks and collect raw model outputs/trajectories into `data/raw_runs.jsonl` without waiting for `verifier.py`.
 
 - [ ] T010 [P] [US1] Implement deterministic environment (`reset(seed)`, `actions`, `step(action)` or prompt builder) in `src/env_gen/env.py`
@@ -47,9 +47,9 @@
 
 ---
 
-## Phase 3B: User Story 2 — Verifier, Red-Team & Dataset Pipeline (Minutes 10–75 · Person 2)
+## Phase 3B: User Story 2 — Verifier, Red-Team & Dataset Pipeline (Minutes 10–75 · Nguyễn Văn Lâm · `2A202604115`)
 
-**Owner**: Person 2 | **Touches only**: `src/verifier_pipeline/`, `tests/`, `reproduce.py`, draft `README.md`  
+**Owner**: Nguyễn Văn Lâm (`2A202604115`) | **Touches only**: `src/verifier_pipeline/`, `tests/`, `reproduce.py`, draft `README.md`  
 **Independent Goal**: Build and adversarially harden `verifier.py`, plus full filtering/dedupe/metrics pipeline, validated end-to-end on `fixtures/` without waiting for live model runs.
 
 - [ ] T020 [P] [US2] Implement `verify(task, run) -> VerifyResult` (v1) adhering to `contracts/pipeline-contract.md` in `src/verifier_pipeline/verifier.py`
@@ -78,7 +78,7 @@
 ## Phase 5: Polish & Submission (Minutes 90–105 · Both)
 
 - [ ] T040 Finalize 1-page `README.md` with real counts from `reports/metrics.json`, 2–3 sample rejected examples + reasons, red-team exploit summary, manual audit score, honest limitations / unfinished items, reproducibility command, and AI coding assistant attribution (if used)
-- [ ] T041 [P] Person 1 fills personal section `## HoVaTen-MSSV` in `TEAM.md` (files owned, env/task details, model config, commit/evidence)
-- [ ] T042 [P] Person 2 fills personal section `## HoVaTen-MSSV` in `TEAM.md` (verifier checks, exploit tested & patched, exact counts, reproduce command, commit/evidence)
+- [ ] T041 [P] Nguyễn Duy Hưng (`2A202604110`) fills personal section `## NguyenDuyHung-2A202604110` in `TEAM.md` (files owned, env/task details, model config, commit/evidence)
+- [ ] T042 [P] Nguyễn Văn Lâm (`2A202604115`) fills personal section `## NguyenVanLam-2A202604115` in `TEAM.md` (verifier checks, exploit tested & patched, exact counts, reproduce command, commit/evidence)
 - [ ] T043 Run clean verification: `pytest` + `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` and confirm output matches numbers in `README.md` 100%
 - [ ] T044 Commit all deliverables (`src/`, `tests/`, `data/`, `reports/`, `specs/`, `README.md`, `TEAM.md`) and push before `12:45–13:00`
