@@ -17,10 +17,11 @@ def read_runs(output):
     return [json.loads(line) for line in output.read_text(encoding="utf-8").splitlines()]
 
 
-def run(tasks, output, request, *, rollouts=1, retries=0):
+def run(tasks, output, request, *, rollouts=1, retries=0, resume_from=None):
+    resume = {"resume_from": resume_from} if resume_from is not None else {}
     return run_model.run_batch(
         tasks, output, request, model="openai/gpt-oss-20b", temperature=0.7,
-        rollouts=rollouts, retries=retries, interval=0,
+        rollouts=rollouts, retries=retries, interval=0, **resume,
     )
 
 
@@ -99,6 +100,51 @@ def test_rate_limit_longer_than_retry_budget_stops_with_record(tmp_path):
 
     assert request.call_count == 1
     assert [record["error"] for record in read_runs(output)] == ["http_429"]
+
+
+def test_resume_preserves_old_attempts_and_calls_only_missing_rollouts(tmp_path):
+    tasks = [generate_task(0), generate_task(1)]
+    original = tmp_path / "partial.jsonl"
+    resumed = tmp_path / "resumed.jsonl"
+    limited = ProviderError("http_429", retryable=True, stop_batch=True)
+    first_request = Mock(side_effect=[answer(tasks[0]), limited])
+    with pytest.raises(RuntimeError, match="http_429"):
+        run(tasks, original, first_request)
+    original_bytes = original.read_bytes()
+
+    request = Mock(return_value=answer(tasks[1]))
+    assert run(tasks, resumed, request, resume_from=original) == 1
+
+    request.assert_called_once_with(tasks[1]["prompt"])
+    assert original.read_bytes() == original_bytes
+    assert resumed.read_bytes().startswith(original_bytes)
+    assert [record["run_id"] for record in read_runs(resumed)] == ["t_0001_r0", "t_0002_r0", "t_0002_r1"]
+
+
+def test_resume_rejects_a_changed_task_before_calling_the_api(tmp_path):
+    task = generate_task(0)
+    original = tmp_path / "original.jsonl"
+    output = tmp_path / "resumed.jsonl"
+    run([task], original, Mock(return_value=answer(task)))
+    request = Mock()
+
+    with pytest.raises(ValueError, match="match"):
+        run([dict(task, prompt="different")], output, request, resume_from=original)
+
+    request.assert_not_called()
+    assert not output.exists()
+
+
+def test_rate_limit_without_retry_after_uses_a_cooldown(tmp_path, monkeypatch):
+    task = generate_task(0)
+    output = tmp_path / "raw.jsonl"
+    request = Mock(side_effect=[ProviderError("http_429", retryable=True), answer(task)])
+    sleep = Mock()
+    monkeypatch.setattr(run_model.time, "sleep", sleep)
+
+    assert run([task], output, request, retries=1) == 2
+
+    sleep.assert_called_once_with(10)
 
 
 def test_trace_stops_at_termination_and_preserves_following_actions_in_raw_text(tmp_path):
