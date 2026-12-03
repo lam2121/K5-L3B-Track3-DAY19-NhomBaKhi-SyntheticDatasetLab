@@ -150,6 +150,7 @@ def run_batch(
     retries: int,
     interval: float,
     resume_from: Path | None = None,
+    max_retry_wait: float = MAX_RETRY_WAIT,
 ) -> int:
     """Run in rounds, optionally copying an earlier log and filling missing model responses."""
     environments = _prepare_tasks(tasks)
@@ -190,8 +191,8 @@ def run_batch(
                         retry_delay = failure.retry_after
                         if retry_delay is None:
                             retry_delay = RATE_LIMIT_COOLDOWN if str(failure) == "http_429" else 2**attempt
-                        if retry_delay > MAX_RETRY_WAIT:
-                            raise RuntimeError(f"{failure}: Retry-After exceeds {MAX_RETRY_WAIT} seconds")
+                        if retry_delay > max_retry_wait:
+                            raise RuntimeError(f"{failure}: Retry-After exceeds {max_retry_wait:g} seconds")
                         delay = max(delay, retry_delay)
                         continue
                     if failure.stop_batch:
@@ -212,6 +213,8 @@ def main(args: list[str] | None = None) -> None:
     parser.add_argument("--max-completion-tokens", type=int, default=2048)
     parser.add_argument("--timeout", type=float, default=30.0, help="connect/read timeout in seconds")
     parser.add_argument("--retries", type=int, default=1, help="extra attempts for transient failures (0 to 5)")
+    parser.add_argument("--max-retry-wait", type=float, default=MAX_RETRY_WAIT,
+                        help="stop if the provider asks to wait longer than this many seconds (default: 60)")
     parser.add_argument("--interval", type=float, default=6.0, help="minimum wait in seconds between requests")
     options = parser.parse_args(args)
 
@@ -223,6 +226,8 @@ def main(args: list[str] | None = None) -> None:
         parser.error("--timeout must be a finite positive number")
     if not 0 <= options.retries <= 5 or not isfinite(options.interval) or options.interval < 0:
         parser.error("--retries must be between 0 and 5 and --interval must be finite and nonnegative")
+    if not isfinite(options.max_retry_wait) or options.max_retry_wait < 0:
+        parser.error("--max-retry-wait must be finite and nonnegative")
 
     try:
         api_key = os.environ.get("GROQ_API_KEY", "").strip()
@@ -246,6 +251,7 @@ def main(args: list[str] | None = None) -> None:
                 tasks[:options.task_limit], options.output, lambda prompt: request(prompt=prompt),
                 model=options.model, temperature=options.temperature, rollouts=options.rollouts,
                 retries=options.retries, interval=options.interval, resume_from=options.resume_from,
+                max_retry_wait=options.max_retry_wait,
             )
     except (OSError, ValueError, TypeError, KeyError, RuntimeError) as error:
         parser.exit(1, f"{error}\n")

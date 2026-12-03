@@ -102,6 +102,19 @@ def test_rate_limit_longer_than_retry_budget_stops_with_record(tmp_path):
     assert [record["error"] for record in read_runs(output)] == ["http_429"]
 
 
+def test_runner_can_wait_through_longer_provider_cooldown(tmp_path, monkeypatch):
+    task = generate_task(0)
+    request = Mock(side_effect=[ProviderError("http_429", retryable=True, retry_after=173), answer(task)])
+    sleep = Mock()
+    monkeypatch.setattr(run_model.time, "sleep", sleep)
+
+    assert run_model.run_batch(
+        [task], tmp_path / "raw.jsonl", request, model="openai/gpt-oss-20b", temperature=0.7,
+        rollouts=1, retries=1, interval=0, max_retry_wait=300,
+    ) == 2
+    sleep.assert_called_once_with(173)
+
+
 def test_resume_preserves_old_attempts_and_calls_only_missing_rollouts(tmp_path):
     tasks = [generate_task(0), generate_task(1)]
     original = tmp_path / "partial.jsonl"
