@@ -5,6 +5,15 @@
 
 ---
 
+## Environment và sinh dữ liệu thô của Nhóm Ba Khỉ
+
+Task `grid_pathfinding_v1` yêu cầu đi từ `S` đến `G`, thăm đủ checkpoint `K` và tuân thủ giới hạn bước. Environment phát lại chuỗi hành động `U`, `D`, `L`, `R`. Bộ sinh giữ các đề có lời giải BFS và tạo 40 task từ seed `0–39`.
+
+Nhóm dùng `openai/gpt-oss-20b` qua Groq Chat Completions ngày 03/12/2026 với temperature `0.7`, reasoning `low` và giới hạn 2.048 token hoàn thành. Prompt chứa bản đồ, luật di chuyển và ngân sách bước. Model kết thúc bằng một dòng `ANSWER:` chứa mảng JSON hành động. [Mã nguồn sinh dữ liệu](src/env_gen/run_model.py) · [Task đầu vào](data/tasks.json)
+
+Pilot trên seed `0–9` thu được 20 phản hồi qua 23 lần gọi, với 12/20 đường đi hợp lệ khi kiểm tra sơ bộ. Batch chính thu được 200 phản hồi trên 40 task qua 208 lần gọi. Log giữ 8 lượt HTTP 429 và 9 phản hồi bị cắt. Kiểm tra sơ bộ cho thấy 122/200 đường đi hợp lệ. Số mẫu giữ sau khi chấm và khử trùng sẽ có khi hai nhánh tích hợp. OpenAI Codex hỗ trợ triển khai, kiểm thử và ghi tài liệu cho US1. [Log pilot](data/pilot_runs_completed.jsonl) · [Log batch](data/raw_runs.jsonl) · [Cấu hình và lệnh chạy](TEAM.md#nguyenduyhung-2a202604110)
+
+![Task, environment, model, verifier, dataset; thử lừa verifier trước](assets/lab19-loop.svg)
 ## 1. Ý tưởng Task & Environment (`grid_pathfinding_v1`)
 
 - **Bài toán:** Mô hình điều hướng trên lưới 2D kích thước `rows × cols` từ `S` đến `G` (`#` là tường, `.` là ô trống), bắt buộc đi qua **toàn bộ các checkpoint `K`** trong tối đa `max_steps = optimal_steps + slack` bước với tập hành động `["U", "D", "L", "R"]`.

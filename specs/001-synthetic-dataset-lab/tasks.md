@@ -35,13 +35,13 @@
 **Owner**: Nguyễn Duy Hưng (`2A202604110`) | **Touches only**: `src/env_gen/`, `data/tasks.json`, `data/raw_runs.jsonl`  
 **Independent Goal**: Generate verified-solvable tasks and collect raw model outputs/trajectories into `data/raw_runs.jsonl` without waiting for `verifier.py`.
 
-- [ ] T010 [P] [US1] Implement deterministic environment (`reset(seed)`, `actions`, `step(action)` or prompt builder) in `src/env_gen/env.py`
-- [ ] T011 [P] [US1] Implement `reference_solver.py` to prove every task seed is solvable in `src/env_gen/reference_solver.py`
-- [ ] T012 [US1] Implement batch task generator validating 100% solvability with `reference_solver.py` -> write `data/tasks.json` from `src/env_gen/task_gen.py`
-- [ ] T013 [US1] Implement model runner (Ollama / Colab / free-tier API client with temperature, retry, timeout, and raw logging) in `src/env_gen/run_model.py`
-- [ ] T014 [US1] Run pilot on 10 tasks × 2 rollouts (or `fixtures/sample_tasks.json`), inspect outputs to verify delimiter compliance and non-trivial difficulty ($0 < p < 1$), adjust prompt/seed parameters if needed
-- [ ] T015 [US1] Execute full batch rollout ($N \times k$ runs) saving every attempt verbatim to `data/raw_runs.jsonl`
-- [ ] T016 [P] [US1] Draft Environment & Model Configuration notes (model name, date/version, temperature, seed range, prompt template) for `README.md` and `TEAM.md`
+- [x] T010 [P] [US1] Implement deterministic environment (`reset(seed)`, `actions`, `step(action)` or prompt builder) in `src/env_gen/env.py`
+- [x] T011 [P] [US1] Implement `reference_solver.py` to prove every task seed is solvable in `src/env_gen/reference_solver.py`
+- [x] T012 [US1] Implement batch task generator validating 100% solvability with `reference_solver.py` -> write `data/tasks.json` from `src/env_gen/task_gen.py`
+- [x] T013 [US1] Implement model runner (Ollama / Colab / free-tier API client with temperature, retry, timeout, and raw logging) in `src/env_gen/run_model.py`
+- [x] T014 [US1] Run pilot on 10 tasks × 2 rollouts (or `fixtures/sample_tasks.json`), inspect outputs to verify delimiter compliance and non-trivial difficulty ($0 < p < 1$), adjust prompt/seed parameters if needed
+- [x] T015 [US1] Execute full batch rollout ($N \times k$ runs) saving every attempt verbatim to `data/raw_runs.jsonl`
+- [x] T016 [P] [US1] Draft Environment & Model Configuration notes (model name, date/version, temperature, seed range, prompt template) for `README.md` and `TEAM.md`
 
 **Checkpoint `[US1]`**: `data/tasks.json` and `data/raw_runs.jsonl` ready for one-command grading.
 
@@ -78,7 +78,7 @@
 ## Phase 5: Polish & Submission (Minutes 90–105 · Both)
 
 - [ ] T040 Finalize 1-page `README.md` with real counts from `reports/metrics.json`, 2–3 sample rejected examples + reasons, red-team exploit summary, manual audit score, honest limitations / unfinished items, reproducibility command, and AI coding assistant attribution (if used)
-- [ ] T041 [P] Nguyễn Duy Hưng (`2A202604110`) fills personal section `## NguyenDuyHung-2A202604110` in `TEAM.md` (files owned, env/task details, model config, commit/evidence)
+- [x] T041 [P] Nguyễn Duy Hưng (`2A202604110`) fills personal section `## NguyenDuyHung-2A202604110` in `TEAM.md` (files owned, env/task details, model config, commit/evidence)
 - [ ] T042 [P] Nguyễn Văn Lâm (`2A202604115`) fills personal section `## NguyenVanLam-2A202604115` in `TEAM.md` (verifier checks, exploit tested & patched, exact counts, reproduce command, commit/evidence)
 - [ ] T043 Run clean verification: `pytest` + `python reproduce.py --tasks data/tasks.json --runs data/raw_runs.jsonl` and confirm output matches numbers in `README.md` 100%
 - [ ] T044 Commit all deliverables (`src/`, `tests/`, `data/`, `reports/`, `specs/`, `README.md`, `TEAM.md`) and push before `12:45–13:00`

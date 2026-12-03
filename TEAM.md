@@ -39,11 +39,19 @@ Phần 1 (Environment, Task generator, Reference solver) và phần sinh dữ li
 
 ### Đóng góp cụ thể
 
-*(Điền sau khi hoàn thành `[US1]`)*: Mô tả task/environment (`reset`, `actions`, `step`), cách `reference_solver.py` đảm bảo 100% seed giải được, cấu hình model & pilot calibration, và số lượt đã sinh ra `data/raw_runs.jsonl`. Nếu dùng AI coding assistant, ghi một dòng ở đây và trong README.
+- Xây environment tìm đường trên lưới. `reset(seed)` khởi tạo lại state của task đã nạp. `step(action)` nhận một trong bốn hướng `U`, `D`, `L`, `R` và ghi vị trí cùng checkpoint đã ghé. Lượt chạy kết thúc ở đích, khi gặp bước sai hoặc hết ngân sách.
+- Dùng BFS trên cặp trạng thái vị trí và tập checkpoint đã ghé. Bộ sinh chỉ xuất lưới có đường hợp lệ và đặt `max_steps = optimal_steps + slack`. Tập chính gồm 40 task theo seed `0–39`.
+- Chạy model `openai/gpt-oss-20b` qua Groq Chat Completions ngày 03/12/2026, temperature `0.7`, reasoning `low` và giới hạn 2.048 token hoàn thành. Prompt gửi lưới, luật, ngân sách và yêu cầu kết thúc bằng một dòng `ANSWER:` chứa mảng JSON các hành động.
+- Pilot seed `0–9` có 20 phản hồi qua 23 lần gọi. Kiểm tra sơ bộ ghi nhận 18/20 đúng định dạng, 12/20 đường đi hợp lệ, 8/10 task có cả lượt hợp lệ lẫn lượt không hợp lệ và p90 là 4,16 giây. Runner ghi ngay từng lần gọi, gồm phản hồi nguyên văn, trace, thời gian và lỗi nếu có.
+- Batch chính thu đủ 200 phản hồi, 5 cho mỗi task, qua 208 lần gọi. Có 8 lượt HTTP 429 và 9 phản hồi bị cắt do giới hạn token. Sau mỗi lần gián đoạn, runner tiếp tục các lượt còn thiếu trên cùng model và giữ các bản ghi cũ. Kiểm tra sơ bộ có 181/200 phản hồi đúng định dạng, 122/200 đường đi hợp lệ, 26/40 task có cả lượt hợp lệ lẫn lượt không hợp lệ và p90 phản hồi là 2,27 giây.
+- Có sử dụng OpenAI Codex để hỗ trợ triển khai, kiểm thử và ghi tài liệu cho US1.
 
 ### Bằng chứng
 
-*(Điền đường dẫn file, mã commit trên nhánh `feat/us1-env-runner` / `main`, lệnh chạy sinh dữ liệu hoặc phần chưa chạy nếu có.)*
+- [Environment](src/env_gen/env.py), [BFS](src/env_gen/reference_solver.py), [bộ sinh task](src/env_gen/task_gen.py), [runner](src/env_gen/run_model.py), [dữ liệu task](data/tasks.json), [log pilot](data/pilot_runs_completed.jsonl) và [log batch](data/raw_runs.jsonl).
+- Các commit trên `feat/us1-env-runner` gồm `c0af9ff` (environment), `560ffbe` (BFS), `4b276e9` (bộ sinh task và 40 task), `abdcb61` (runner), `2f22d02` (cấu hình `.env`) và `7494ffb` (khôi phục lượt thiếu sau khi chạy dở).
+- Lệnh sinh lại đề là `python -m src.env_gen.task_gen`. Chạy test bằng `pytest -q`. Cần `GROQ_API_KEY` khi sinh phản hồi model qua API.
+- Lệnh chạy batch ban đầu là `python -m src.env_gen.run_model --tasks data/tasks.json --output data/raw_runs.jsonl --rollouts 5 --interval 8 --retries 2`. Phiên cuối dùng `--resume-from` để ghi ra file mới, với `--interval 15 --retries 3 --max-retry-wait 1800`. Log bàn giao lưu toàn bộ 208 lần gọi. Khi chạy lại, chọn tên output mới.
 
 ## NguyenVanLam-2A202604115
 
